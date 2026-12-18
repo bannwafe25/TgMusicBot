@@ -58,6 +58,17 @@ func fetchContent(rawURL string) (string, error) {
 		return "", fmt.Errorf("empty URL")
 	}
 
+	if strings.HasPrefix(rawURL, "file://") {
+		data, err := os.ReadFile(strings.TrimPrefix(rawURL, "file://"))
+		if err != nil {
+			return "", fmt.Errorf("read local cookie file: %w", err)
+		}
+		if len(data) > maxCookieSize {
+			return "", fmt.Errorf("cookie file exceeds maximum size of %d bytes", maxCookieSize)
+		}
+		return string(data), nil
+	}
+
 	downloadURL, err := resolveRawURL(rawURL)
 	if err != nil {
 		return "", err

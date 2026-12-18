@@ -17,6 +17,7 @@ import (
 	"ashokshau/tgmusic/internal/utils"
 	"fmt"
 	"html"
+	"log"
 	"slices"
 	"strings"
 
@@ -379,7 +380,6 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 		return nil
 	}
 
-	queueHeader := "<u><b>Added to Queue:</b></u>\n<blockquote expandable>\n"
 	var tracksToAdd []*utils.PlayerCache
 	var skippedTracks []string
 
@@ -436,27 +436,29 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 	}
 
 	var sb strings.Builder
-	sb.WriteString(queueHeader)
+	sb.WriteString("<h3>🎵 Playlist Queue</h3>")
+	sb.WriteString("<table bordered striped>")
+	sb.WriteString("<tr><th>#</th><th>Title</th><th>Duration</th></tr>")
 
 	var totalDuration int32
 	for i, track := range tracksToAdd {
 		currentQLen := startLen + i + 1
 		escTrackName := html.EscapeString(track.Name)
-		fmt.Fprintf(&sb, "<b>%d.</b> %s\n└ Duration: %s\n",
+		fmt.Fprintf(&sb, "<tr><td>%d</td><td>%s</td><td>%s min</td></tr>",
 			currentQLen, escTrackName, utils.SecToMin(track.Duration))
 		totalDuration += track.Duration
 	}
+	sb.WriteString("</table>")
 
-	sb.WriteString("</blockquote>")
 	escRequester := html.EscapeString(firstName(c, m))
 	queueSummary := fmt.Sprintf(
-		"\n<b>Queue Total:</b> %d\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+		"<p><b>Queue Total:</b> %d — <b>Duration:</b> %s min — <b>Requested by:</b> %s</p>",
 		qLenAfter, utils.SecToMin(totalDuration), escRequester,
 	)
 
 	sb.WriteString(queueSummary)
 	if len(skippedTracks) > 0 {
-		fmt.Fprintf(&sb, "\n\n<b>Skipped %d tracks</b> (exceeded duration limit).", len(skippedTracks))
+		fmt.Fprintf(&sb, "\n<p><b>Skipped %d tracks</b> (exceeded duration limit).</p>", len(skippedTracks))
 	}
 
 	fullMessage := sb.String()
@@ -465,11 +467,17 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 		fullMessage = queueSummary
 	}
 
-	_, err := updater.EditText(c, fullMessage, &td.EditMessageTextOpts{
-		ParseMode:             "HTML",
-		ReplyMarkup:           utils.QueueMarkup(tracksToAdd[0].TrackID),
-		DisableWebPagePreview: true,
-	})
+	_, err := updater.EditRichMessageHTML(c, fullMessage, &td.EditRichTextOpts{})
+	if err != nil {
+		log.Printf("rich playlist queue failed in chat %d: %v, falling back to HTML", chatId, err)
+		fullMessage = strings.Replace(fullMessage, "<h3>", "<u><b>", 1)
+		fullMessage = strings.Replace(fullMessage, "</h3>", "</b></u>", 1)
+		_, err = updater.EditText(c, fullMessage, &td.EditMessageTextOpts{
+			ParseMode:             "HTML",
+			ReplyMarkup:           utils.QueueMarkup(tracksToAdd[0].TrackID),
+			DisableWebPagePreview: true,
+		})
+	}
 	if err != nil {
 		if strings.Contains(err.Error(), "MESSAGE_NOT_MODIFIED") {
 			return nil
@@ -497,15 +505,32 @@ func enqueueTrack(c *td.Client, updater *td.Message, chatId int64, saveCache *ut
 		escName := html.EscapeString(saveCache.Name)
 		escUser := html.EscapeString(saveCache.User)
 		queueInfo := fmt.Sprintf(
-			"<u><b>Added to queue: %d</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
-			qLen, escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
+			"<h3>🕒 Added to Queue #%d</h3>"+
+				"<table bordered>"+
+				"<tr><th>Title</th><td><a href='%s'>%s</a></td></tr>"+
+				"<tr><th>Duration</th><td>%s min</td></tr>"+
+				"<tr><th>Requested by</th><td>%s</td></tr>"+
+				"</table>"+
+				"<tg-button-row align=\"center\">"+
+				"<tg-button type=\"callback_data\" data=\"play_now_%s\" style=\"success\">▶ Play Now</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">✕ Close</tg-button>"+
+				"</tg-button-row>",
+			qLen, escURL, escName, utils.SecToMin(saveCache.Duration), escUser, saveCache.TrackID,
 		)
 
-		_, err := updater.EditText(c, queueInfo, &td.EditMessageTextOpts{
-			ReplyMarkup:           utils.QueueMarkup(saveCache.TrackID),
-			ParseMode:             "HTML",
-			DisableWebPagePreview: true,
-		})
+		_, err := updater.EditRichMessageHTML(c, queueInfo, &td.EditRichTextOpts{})
+		if err != nil {
+			log.Printf("rich queue card failed in chat %d: %v, falling back to HTML", chatId, err)
+			queueInfo = fmt.Sprintf(
+				"<u><b>Added to queue: %d</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+				qLen, escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
+			)
+			_, err = updater.EditText(c, queueInfo, &td.EditMessageTextOpts{
+				ReplyMarkup:           utils.QueueMarkup(saveCache.TrackID),
+				ParseMode:             "HTML",
+				DisableWebPagePreview: true,
+			})
+		}
 		if err != nil && !strings.Contains(err.Error(), "MESSAGE_NOT_MODIFIED") {
 			return true, fmt.Errorf("edit queued track in chat %d: %w", chatId, err)
 		}
@@ -521,15 +546,37 @@ func sendStartedStreaming(c *td.Client, updater *td.Message, saveCache *utils.Pl
 	escUser := html.EscapeString(saveCache.User)
 
 	nowPlaying := fmt.Sprintf(
-		"<u><b>| Started streaming</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+		"<h3>🎧 Now Playing</h3>"+
+			"<table bordered>"+
+			"<tr><th>Title</th><td><a href='%s'>%s</a></td></tr>"+
+			"<tr><th>Duration</th><td>%s min</td></tr>"+
+			"<tr><th>Requested by</th><td>%s</td></tr>"+
+			"</table>"+
+			"<tg-button-row align=\"center\">"+
+			"<tg-button type=\"callback_data\" data=\"play_skip\" style=\"primary\">‣‣I</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"play_stop\" style=\"danger\">▢</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"play_pause\" style=\"primary\">II</tg-button>"+
+			"</tg-button-row>"+
+			"<tg-button-row align=\"center\">"+
+			"<tg-button type=\"callback_data\" data=\"play_add_to_list\" style=\"success\">➕</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Close</tg-button>"+
+			"</tg-button-row>",
 		escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
 	)
 
-	_, err := updater.EditText(c, nowPlaying, &td.EditMessageTextOpts{
-		ParseMode:             "HTML",
-		ReplyMarkup:           utils.ControlButtons("play"),
-		DisableWebPagePreview: true,
-	})
+	_, err := updater.EditRichMessageHTML(c, nowPlaying, &td.EditRichTextOpts{})
+	if err != nil {
+		log.Printf("rich now-playing failed in chat %d: %v, falling back to HTML", updater.ChatId, err)
+		nowPlaying = fmt.Sprintf(
+			"<u><b>| Started streaming</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+			escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
+		)
+		_, err = updater.EditText(c, nowPlaying, &td.EditMessageTextOpts{
+			ParseMode:             "HTML",
+			ReplyMarkup:           utils.ControlButtons("play"),
+			DisableWebPagePreview: true,
+		})
+	}
 	if err != nil {
 		if strings.Contains(err.Error(), "MESSAGE_NOT_MODIFIED") {
 			return nil
