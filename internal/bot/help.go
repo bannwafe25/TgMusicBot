@@ -28,124 +28,124 @@ func getHelpCategories() map[string]struct {
 		Markup  *td.ReplyMarkupInlineKeyboard
 	}{
 		"help_user": {
-			Title: "User Commands",
-			Content: `<p>Commands available to all members of the chat.</p>
+			Title: "Perintah User",
+			Content: `<p>Perintah yang bisa dipake semua anggota chat.</p>
 
 <details open>
-  <summary>Playback</summary>
+  <summary>Putar Musik</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/play [song]</code></td><td>Play music from YouTube, Spotify, SoundCloud, and other supported platforms.</td></tr>
-    <tr><td><code>/play</code> without arguments</td><td>When the group is idle, an administrator can play up to 10 songs from their Telegram profile.</td></tr>
-    <tr><td><code>/mix [song]</code></td><td>Create a mix playlist of related songs from supported platforms.</td></tr>
-    <tr><td><code>/vplay [song]</code></td><td>Play a video in the group video chat.</td></tr>
-    <tr><td><code>/fplay [song]</code></td><td>Play a track immediately, skipping the current queue.</td></tr>
-    <tr><td><code>/fvplay [song]</code></td><td>Play a video immediately, skipping the current queue.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/play [song]</code></td><td>Putar musik dari YouTube, Spotify, SoundCloud, dan platform lain yang didukung.</td></tr>
+    <tr><td><code>/play</code> without arguments</td><td>Kalau grup lagi kosong, admin bisa muterin sampai 10 lagu dari profil Telegram mereka.</td></tr>
+    <tr><td><code>/mix [song]</code></td><td>Bikin playlist mix berisi lagu-lagu yang mirip dari platform yang didukung.</td></tr>
+    <tr><td><code>/vplay [song]</code></td><td>Putar video di video chat grup.</td></tr>
+    <tr><td><code>/fplay [song]</code></td><td>Putar lagu langsung, lewatin antrean yang sekarang.</td></tr>
+    <tr><td><code>/fvplay [song]</code></td><td>Putar video langsung, lewatin antrean yang sekarang.</td></tr>
   </table>
 </details>
 
 <details>
-  <summary>General</summary>
+  <summary>Umum</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/start</code></td><td>Start the bot or verify that it is online.</td></tr>
-    <tr><td><code>/help</code></td><td>Open the interactive help menu.</td></tr>
-    <tr><td><code>/ping</code></td><td>Display the bot's response time and system information.</td></tr>
-    <tr><td><code>/privacy</code></td><td>View the bot's privacy policy.</td></tr>
-    <tr><td><code>/queue</code></td><td>Display the current playback queue.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/start</code></td><td>Nyalain bot atau cek bot lagi online apa nggak.</td></tr>
+    <tr><td><code>/help</code></td><td>Buka menu bantuan interaktif.</td></tr>
+    <tr><td><code>/ping</code></td><td>Nampilin waktu respon bot dan info sistem.</td></tr>
+    <tr><td><code>/privacy</code></td><td>Liat kebijakan privasi bot.</td></tr>
+    <tr><td><code>/queue</code></td><td>Nampilin antrean musik yang lagi diputar.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
 		},
 		"help_admin": {
-			Title: "Admin Commands",
-			Content: `<p>Commands available to chat administrators and authorized users.</p>
+			Title: "Perintah Admin",
+			Content: `<p>Perintah khusus admin grup dan user yang udah diizinkan.</p>
 
 <details open>
-  <summary>Playback Control</summary>
+  <summary>Kontrol Pemutar</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/skip</code></td><td>Skip the currently playing track.</td></tr>
-    <tr><td><code>/pause</code></td><td>Pause playback.</td></tr>
-    <tr><td><code>/resume</code></td><td>Resume playback.</td></tr>
-    <tr><td><code>/seek [seconds]</code></td><td>Jump to a specific position in the current track.</td></tr>
-    <tr><td><code>/mute</code></td><td>Mute the voice chat audio.</td></tr>
-    <tr><td><code>/unmute</code></td><td>Unmute the voice chat audio.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/skip</code></td><td>Lewatin lagu yang lagi diputar.</td></tr>
+    <tr><td><code>/pause</code></td><td>Jeda pemutar.</td></tr>
+    <tr><td><code>/resume</code></td><td>Lanjutin pemutar.</td></tr>
+    <tr><td><code>/seek [seconds]</code></td><td>Lompat ke posisi tertentu di lagu yang lagi diputar.</td></tr>
+    <tr><td><code>/mute</code></td><td>Bisukan audio voice chat.</td></tr>
+    <tr><td><code>/unmute</code></td><td>Nyalain lagi audio voice chat.</td></tr>
   </table>
 </details>
 
 <details>
-  <summary>Queue & Access</summary>
+  <summary>Antrean & Akses</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/remove [index]</code></td><td>Remove a track from the queue by its position.</td></tr>
-    <tr><td><code>/loop [0-10]</code></td><td>Repeat the current track the specified number of times.</td></tr>
-    <tr><td><code>/auth</code></td><td>Authorize a user to use administrator commands.</td></tr>
-    <tr><td><code>/unauth</code></td><td>Remove a user's authorization.</td></tr>
-    <tr><td><code>/authlist</code></td><td>Show all authorized users in the current chat.</td></tr>
-    <tr><td><code>/join [link]</code></td><td>Join the assistant account to the group (creates link if omitted).</td></tr>
-    <tr><td><code>/reload</code></td><td>Refresh administrator and invite link cache.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/remove [index]</code></td><td>Hapus lagu dari antrean sesuai nomornya.</td></tr>
+    <tr><td><code>/loop [0-10]</code></td><td>Ulangin lagu yang sekarang sebanyak jumlah yang ditentuin.</td></tr>
+    <tr><td><code>/auth</code></td><td>Izinkan user pake perintah admin.</td></tr>
+    <tr><td><code>/unauth</code></td><td>Cabut izin user.</td></tr>
+    <tr><td><code>/authlist</code></td><td>Tampilin semua user yang diizinkan di chat ini.</td></tr>
+    <tr><td><code>/join [link]</code></td><td>Masukin akun asisten ke grup (kalau kosong, link-nya dibikin otomatis).</td></tr>
+    <tr><td><code>/reload</code></td><td>Refresh cache admin dan link invite.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
 		},
 		"help_devs": {
-			Title: "Developer Commands",
-			Content: `<p>Commands intended for bot developers and maintainers.</p>
+			Title: "Perintah Developer",
+			Content: `<p>Perintah khusus developer dan maintainer bot.</p>
 
 <details open>
-  <summary>System</summary>
+  <summary>Sistem</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/stats</code></td><td>Display bot, hosting, and database statistics.</td></tr>
-    <tr><td><code>/av</code></td><td>List all active voice and video chats.</td></tr>
-    <tr><td><code>/clearass</code></td><td>Disconnect and clear all active assistant clients.</td></tr>
-    <tr><td><code>/leaveall</code></td><td>Disconnect assistants from every active chat.</td></tr>
-    <tr><td><code>/logger</code></td><td>View the current logging configuration.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/stats</code></td><td>Nampilin statistik bot, hosting, dan database.</td></tr>
+    <tr><td><code>/av</code></td><td>Liat semua voice chat & video chat yang aktif.</td></tr>
+    <tr><td><code>/clearass</code></td><td>Putusin dan bersihin semua klien asisten yang aktif.</td></tr>
+    <tr><td><code>/leaveall</code></td><td>Putusin asisten dari semua chat yang aktif.</td></tr>
+    <tr><td><code>/logger</code></td><td>Liat konfigurasi logging yang sekarang.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
 		},
 		"help_owner": {
-			Title: "Chat Owner Commands",
-			Content: `<p>Configuration options available to the chat owner.</p>
+			Title: "Perintah Owner Grup",
+			Content: `<p>Pengaturan yang cuma bisa diubah sama owner grup.</p>
 
 <details open>
-  <summary>Chat Settings</summary>
+  <summary>Pengaturan Grup</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/settings</code></td><td>Manage chat settings, including play mode, administrator mode, command deletion, bot-message auto-delete (2–7 minutes), and language preferences.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/settings</code></td><td>Atur pengaturan grup, termasuk mode putar, mode admin, hapus perintah, auto-delete pesan bot (2–7 menit), dan bahasa.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
 		},
 		"help_playlist": {
-			Title: "Playlist Commands",
-			Content: `<p>Create, organize, and manage your personal playlists.</p>
+			Title: "Perintah Playlist",
+			Content: `<p>Bikin, atur, dan kelola playlist pribadi lu.</p>
 
 <details open>
-  <summary>Playlist Management</summary>
+  <summary>Kelola Playlist</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/createplaylist</code></td><td>Create a new playlist.</td></tr>
-    <tr><td><code>/deleteplaylist</code></td><td>Delete one of your playlists.</td></tr>
-    <tr><td><code>/addtoplaylist</code></td><td>Add a track to a playlist.</td></tr>
-    <tr><td><code>/removefromplaylist</code></td><td>Remove a track from a playlist.</td></tr>
-    <tr><td><code>/playlistinfo</code></td><td>Display information about a playlist.</td></tr>
-    <tr><td><code>/myplaylists</code></td><td>List all of your playlists.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/createplaylist</code></td><td>Bikin playlist baru.</td></tr>
+    <tr><td><code>/deleteplaylist</code></td><td>Hapus salah satu playlist lu.</td></tr>
+    <tr><td><code>/addtoplaylist</code></td><td>Tambahin lagu ke playlist.</td></tr>
+    <tr><td><code>/removefromplaylist</code></td><td>Hapus lagu dari playlist.</td></tr>
+    <tr><td><code>/playlistinfo</code></td><td>Liat info sebuah playlist.</td></tr>
+    <tr><td><code>/myplaylists</code></td><td>Tampilin semua playlist lu.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
 		},
 		"help_autoplay": {
-			Title: "Autoplay Commands",
-			Content: `<p>Automatically continue playback with recommended tracks.</p>
+			Title: "Perintah Autoplay",
+			Content: `<p>Lanjutin musik otomatis pake lagu rekomendasi.</p>
 
 <details open>
   <summary>Autoplay</summary>
   <table bordered striped>
-    <tr><th>Command</th><th>Description</th></tr>
-    <tr><td><code>/autoplay</code></td><td>Enable or disable autoplay. When enabled, recommended tracks are automatically queued when playback ends.</td></tr>
+    <tr><th>Perintah</th><th>Deskripsi</th></tr>
+    <tr><td><code>/autoplay</code></td><td>Nyalain atau matiin autoplay. Kalau nyala, lagu rekomendasi bakal otomatis masuk antrean pas musik abis.</td></tr>
   </table>
 </details>`,
 			Markup: utils.BackHelpMenuKeyboard(),
@@ -164,12 +164,12 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	helpCategories := getHelpCategories()
 
 	if strings.Contains(data, "help_all") {
-		_ = cb.Answer(c, "Opening help menu...", nil)
+		_ = cb.Answer(c, "Buka menu bantuan...", nil)
 		response := fmt.Sprintf(
-			"<h3>Welcome, %s!</h3>\n"+
-				"<p><b>%s</b> is a fast, reliable, and feature-rich music bot for Telegram voice and video chats.</p>\n\n"+
-				"<p><b>Supported platforms:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, and many more.</p>\n\n"+
-				"<p>Select a category below to browse the available commands.</p>",
+			"<h3>Halo, %s!</h3>\n"+
+				"<p><b>%s</b> adalah bot musik yang cepat, stabil, dan lengkap fitur buat voice chat & video chat Telegram.</p>\n\n"+
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
+				"<p>Pilih kategori yang mau lu tanyain di bawah ini.</p>",
 			user.FirstName,
 			c.Me().FirstName,
 		)
@@ -184,14 +184,14 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	}
 
 	if strings.Contains(data, "help_back") {
-		_ = cb.Answer(c, "Returning to main menu...", nil)
+		_ = cb.Answer(c, "Balik ke menu utama...", nil)
 
 		response := fmt.Sprintf(
 			"<img src=\"%s\"/>\n"+
-				"<h3>Welcome, %s!</h3>\n"+
+				"<h3>Halo, %s!</h3>\n"+
 				"<p><b>%s</b> lets you stream high-quality music and video directly in Telegram voice and video chats.</p>\n\n"+
-				"<p><b>Supported platforms:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, and many more.</p>\n\n"+
-				"<p>Use the buttons below to add the bot to your group or explore the available commands.</p>",
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
+				"<p>Pake tombol di bawah buat nambahin bot ke grup lu atau liat-liat perintah yang tersedia.</p>",
 			config.StartImg,
 			user.FirstName,
 			c.Me().FirstName,
@@ -208,7 +208,7 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 
 	if category, ok := helpCategories[data]; ok {
 		_ = cb.Answer(c, category.Title, nil)
-		response := fmt.Sprintf("<h3>%s</h3>\n\n%s\n\n<i>Use the buttons below to go back.</i>", category.Title, category.Content)
+		response := fmt.Sprintf("<h3>%s</h3>\n\n%s\n\n<i>Pake tombol di bawah buat balik.</i>", category.Title, category.Content)
 		richMessage := &td.InputRichMessage{
 			Source: &td.RichMessageSourceHtml{
 				Text: response,
@@ -218,6 +218,6 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		return nil
 	}
 
-	_ = cb.Answer(c, "Unknown help category.", &td.CallbackAnswerOpts{ShowAlert: true})
+	_ = cb.Answer(c, "Kategori bantuan gak dikenal.", &td.CallbackAnswerOpts{ShowAlert: true})
 	return nil
 }

@@ -15,6 +15,7 @@ import (
 	"ashokshau/tgmusic/internal/utils"
 	"fmt"
 	"html"
+	"log"
 	"strings"
 
 	td "github.com/AshokShau/gotdbot"
@@ -34,7 +35,7 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	}
 
 	if !cache.ChatCache.IsActive(chatID) {
-		text := "There is no active playback."
+		text := "Gak ada musik yang lagi diputar."
 		_ = cb.Answer(c, text, nil)
 		if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
@@ -44,8 +45,8 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 
 	currentTrack := cache.ChatCache.GetPlayingTrack(chatID)
 	if currentTrack == nil {
-		_ = cb.Answer(c, "There is no active playback.", nil)
-		if _, editErr := cb.EditMessageText(c, "There is no active playback.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+		_ = cb.Answer(c, "Gak ada musik yang lagi diputar.", nil)
+		if _, editErr := cb.EditMessageText(c, "Gak ada musik yang lagi diputar.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
 		}
 		return nil
@@ -55,7 +56,12 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		escURL := html.EscapeString(currentTrack.URL)
 		escName := html.EscapeString(currentTrack.Name)
 		escUser := html.EscapeString(currentTrack.User)
-		return fmt.Sprintf("%s <b>%s</b>\n\n<b>Track:</b> <a href='%s'>%s</a>\n<b>Duration:</b> %s\n<b>Requested by:</b> %s",
+		return fmt.Sprintf("<h3>%s %s</h3>"+
+			"<table bordered>"+
+			"<tr><th>Lagu</th><td><a href='%s'>%s</a></td></tr>"+
+			"<tr><th>Durasi</th><td>%s</td></tr>"+
+			"<tr><th>Diminta oleh</th><td>%s</td></tr>"+
+			"</table>",
 			emoji, status,
 			escURL, escName,
 			utils.SecToMin(currentTrack.Duration),
@@ -66,7 +72,7 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	switch {
 	case strings.Contains(data, "play_skip"):
 		_ = calls.Calls.PlayNext(c, chatID)
-		_ = cb.Answer(c, "Track skipped.", nil)
+		_ = cb.Answer(c, "Lagu dilewati.", nil)
 		if deleteErr := c.DeleteMessages(chatID, []int64{cb.MessageId}, &td.DeleteMessagesOpts{Revoke: true}); deleteErr != nil {
 			c.Logger.Warnf("delete playback callback message in chat %d: %v", chatID, deleteErr)
 		}
@@ -74,8 +80,8 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 
 	case strings.Contains(data, "play_stop"):
 		_ = calls.Calls.Stop(chatID, false)
-		msg := fmt.Sprintf("<b>Playback stopped.</b>\nRequested by: %s", html.EscapeString(user.FirstName))
-		_ = cb.Answer(c, "Playback stopped.", nil)
+		msg := fmt.Sprintf("<b>Pemutar dihentikan.</b>\nDiminta oleh: %s", html.EscapeString(user.FirstName))
+		_ = cb.Answer(c, "Pemutar dihentikan.", nil)
 		_, editErr := cb.EditMessageText(c, msg, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true})
 		if editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 			return fmt.Errorf("edit stopped playback message in chat %d: %w", chatID, editErr)
@@ -85,64 +91,76 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	case strings.Contains(data, "play_pause"):
 		if _, err = calls.Calls.Pause(chatID); err != nil {
 			c.Logger.Warnf("pause playback via callback in chat %d: %v", chatID, err)
-			_ = cb.Answer(c, "Unable to pause playback.", nil)
-			if _, editErr := cb.EditMessageText(c, "Unable to pause playback.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			_ = cb.Answer(c, "Gagal jeda pemutar.", nil)
+			if _, editErr := cb.EditMessageText(c, "Gagal jeda pemutar.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons(""), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 				return fmt.Errorf("edit playback callback failure in chat %d: %w", chatID, editErr)
 			}
 			return nil
 		}
-		_ = cb.Answer(c, "Playback paused.", nil)
-		text := buildTrackMessage("Paused", "⏸") + fmt.Sprintf("\n\nPaused by %s", html.EscapeString(user.FirstName))
-		if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("pause"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
-			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
+		_ = cb.Answer(c, "Pemutar dijeda.", nil)
+		text := buildTrackMessage("Dijeda", "⏸") + fmt.Sprintf("\n\nDijeda oleh %s", html.EscapeString(user.FirstName))
+		if _, richErr := cb.EditRichMessageHTML(c, text, &td.EditRichTextOpts{ReplyMarkup: utils.ControlButtons("pause")}); richErr != nil && !strings.Contains(richErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			log.Printf("rich callback card failed in chat %d: %v", cb.ChatId, richErr)
+			if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("pause"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+				return fmt.Errorf("edit playback callback in chat %d: %w", chatID, editErr)
+			}
 		}
 		return nil
 
 	case strings.Contains(data, "play_resume"):
 		if _, err := calls.Calls.Resume(chatID); err != nil {
 			c.Logger.Warnf("resume playback via callback in chat %d: %v", chatID, err)
-			_ = cb.Answer(c, "Unable to resume playback.", nil)
-			if _, editErr := cb.EditMessageText(c, "Unable to resume playback.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("pause"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			_ = cb.Answer(c, "Gagal lanjut pemutar.", nil)
+			if _, editErr := cb.EditMessageText(c, "Gagal lanjut pemutar.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("pause"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 				return fmt.Errorf("edit playback callback failure in chat %d: %w", chatID, editErr)
 			}
 			return nil
 		}
-		_ = cb.Answer(c, "Playback resumed.", nil)
-		text := buildTrackMessage("Now Playing", "▶") + fmt.Sprintf("\n\nResumed by %s", html.EscapeString(user.FirstName))
-		if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("resume"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
-			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
+		_ = cb.Answer(c, "Pemutar dilanjutkan.", nil)
+		text := buildTrackMessage("Sedang Diputar", "▶") + fmt.Sprintf("\n\nDilanjutkan oleh %s", html.EscapeString(user.FirstName))
+		if _, richErr := cb.EditRichMessageHTML(c, text, &td.EditRichTextOpts{ReplyMarkup: utils.ControlButtons("resume")}); richErr != nil && !strings.Contains(richErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			log.Printf("rich callback card failed in chat %d: %v", cb.ChatId, richErr)
+			if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("resume"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+				return fmt.Errorf("edit playback callback in chat %d: %w", chatID, editErr)
+			}
 		}
 		return nil
 
 	case strings.Contains(data, "play_mute"):
 		if _, err := calls.Calls.Mute(chatID); err != nil {
 			c.Logger.Warnf("mute playback via callback in chat %d: %v", chatID, err)
-			_ = cb.Answer(c, "Unable to mute playback.", nil)
-			if _, editErr := cb.EditMessageText(c, "Unable to mute playback.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("mute"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			_ = cb.Answer(c, "Gagal bisukan pemutar.", nil)
+			if _, editErr := cb.EditMessageText(c, "Gagal bisukan pemutar.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("mute"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 				return fmt.Errorf("edit playback callback failure in chat %d: %w", chatID, editErr)
 			}
 			return nil
 		}
-		_ = cb.Answer(c, "Playback muted.", nil)
-		text := buildTrackMessage("Muted", "🔇") + fmt.Sprintf("\n\nMuted by %s", html.EscapeString(user.FirstName))
-		if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("mute"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
-			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
+		_ = cb.Answer(c, "Pemutar dibisukan.", nil)
+		text := buildTrackMessage("Dibisukan", "🔇") + fmt.Sprintf("\n\nDibisukan oleh %s", html.EscapeString(user.FirstName))
+		if _, richErr := cb.EditRichMessageHTML(c, text, &td.EditRichTextOpts{ReplyMarkup: utils.ControlButtons("mute")}); richErr != nil && !strings.Contains(richErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			log.Printf("rich callback card failed in chat %d: %v", cb.ChatId, richErr)
+			if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("mute"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+				return fmt.Errorf("edit playback callback in chat %d: %w", chatID, editErr)
+			}
 		}
 		return nil
 
 	case strings.Contains(data, "play_unmute"):
 		if _, err := calls.Calls.Unmute(chatID); err != nil {
 			c.Logger.Warnf("unmute playback via callback in chat %d: %v", chatID, err)
-			_ = cb.Answer(c, "Unable to unmute playback.", nil)
-			if _, editErr := cb.EditMessageText(c, "Unable to unmute playback.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("unmute"), ParseMode: "HTML"}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			_ = cb.Answer(c, "Gagal bunyikan pemutar.", nil)
+			if _, editErr := cb.EditMessageText(c, "Gagal bunyikan pemutar.", &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("unmute"), ParseMode: "HTML"}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
 				return fmt.Errorf("edit playback callback failure in chat %d: %w", chatID, editErr)
 			}
 			return nil
 		}
-		_ = cb.Answer(c, "Playback unmuted.", nil)
-		text := buildTrackMessage("Now Playing", "▶") + fmt.Sprintf("\n\nUnmuted by %s", html.EscapeString(user.FirstName))
-		if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("unmute"), DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
-			return fmt.Errorf("edit playback callback message in chat %d: %w", chatID, editErr)
+		_ = cb.Answer(c, "Pemutar dibunyikan.", nil)
+		text := buildTrackMessage("Sedang Diputar", "▶") + fmt.Sprintf("\n\nDibunyikan oleh %s", html.EscapeString(user.FirstName))
+		if _, richErr := cb.EditRichMessageHTML(c, text, &td.EditRichTextOpts{ReplyMarkup: utils.ControlButtons("unmute")}); richErr != nil && !strings.Contains(richErr.Error(), "MESSAGE_NOT_MODIFIED") {
+			log.Printf("rich callback card failed in chat %d: %v", cb.ChatId, richErr)
+			if _, editErr := cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("unmute"), ParseMode: "HTML", DisableWebPagePreview: true}); editErr != nil && !strings.Contains(editErr.Error(), "MESSAGE_NOT_MODIFIED") {
+				return fmt.Errorf("edit playback callback in chat %d: %w", chatID, editErr)
+			}
 		}
 		return nil
 
@@ -150,7 +168,7 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		playlists, err := db.Instance.GetUserPlaylists(cb.SenderUserId)
 		if err != nil {
 			c.Logger.Errorf("get playlists for callback user %d: %v", cb.SenderUserId, err)
-			_ = cb.Answer(c, "Unable to fetch playlists.", nil)
+			_ = cb.Answer(c, "Gagal load playlist.", nil)
 			return nil
 		}
 
@@ -159,7 +177,7 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 			playlistID, err = db.Instance.CreatePlaylist("My Playlist (TgMusic)", cb.SenderUserId)
 			if err != nil {
 				c.Logger.Errorf("create callback playlist for user %d: %v", cb.SenderUserId, err)
-				_ = cb.Answer(c, "Unable to create playlist.", nil)
+				_ = cb.Answer(c, "Gagal bikin playlist.", nil)
 				return nil
 			}
 		} else {
@@ -177,18 +195,18 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		err = db.Instance.AddSongToPlaylist(playlistID, song)
 		if err != nil {
 			c.Logger.Errorf("add track to callback playlist %s: %v", playlistID, err)
-			_ = cb.Answer(c, "Unable to add track to playlist.", nil)
+			_ = cb.Answer(c, "Gagal nambahin lagu ke playlist.", nil)
 			return nil
 		}
 
 		playlist, err := db.Instance.GetPlaylist(playlistID)
 		if err != nil {
 			c.Logger.Errorf("load callback playlist %s: %v", playlistID, err)
-			_ = cb.Answer(c, "Playlist not found.", nil)
+			_ = cb.Answer(c, "Playlist gak ketemu.", nil)
 			return nil
 		}
 
-		_ = cb.Answer(c, fmt.Sprintf("Track \"%s\" added to playlist \"%s\".", song.Name, playlist.Name), nil)
+		_ = cb.Answer(c, fmt.Sprintf("Lagu \"%s\" ditambahin ke playlist \"%s\".", song.Name, playlist.Name), nil)
 		return nil
 
 	case strings.HasPrefix(data, "play_now_"):
@@ -203,11 +221,11 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 			}
 		}
 		if ok := cache.ChatCache.MoveTrackToFront(chatID, trackID); !ok {
-			_ = cb.Answer(c, "Track not found in queue.", nil)
+			_ = cb.Answer(c, "Lagu gak ketemu di antrean.", nil)
 			return nil
 		}
 
-		_ = cb.Answer(c, "Playing now.", nil)
+		_ = cb.Answer(c, "Sekarang diputar.", nil)
 		_ = calls.Calls.PlayNext(c, chatID)
 
 		if deleteErr := c.DeleteMessages(chatID, []int64{cb.MessageId}, &td.DeleteMessagesOpts{Revoke: true}); deleteErr != nil {
@@ -216,8 +234,11 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 		return nil
 	}
 
-	text := buildTrackMessage("Now Playing", "▶")
-	_, _ = cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("resume"), ParseMode: "HTML", DisableWebPagePreview: true})
+	text := buildTrackMessage("Sedang Diputar", "▶")
+	if _, richErr := cb.EditRichMessageHTML(c, text, &td.EditRichTextOpts{ReplyMarkup: utils.ControlButtons("resume")}); richErr != nil {
+		log.Printf("rich callback card failed in chat %d: %v", cb.ChatId, richErr)
+		_, _ = cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: utils.ControlButtons("resume"), ParseMode: "HTML", DisableWebPagePreview: true})
+	}
 	return nil
 }
 
@@ -225,7 +246,7 @@ func vcPlayHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 	data := cb.DataString()
 
 	if strings.Contains(data, "vcplay_close") {
-		_ = cb.Answer(c, "Closing panel.", nil)
+		_ = cb.Answer(c, "Tutup panel.", nil)
 		if deleteErr := c.DeleteMessages(cb.ChatId, []int64{cb.MessageId}, &td.DeleteMessagesOpts{Revoke: true}); deleteErr != nil {
 			c.Logger.Warnf("delete vcplay callback message in chat %d: %v", cb.ChatId, deleteErr)
 		}

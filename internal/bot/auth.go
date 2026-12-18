@@ -25,7 +25,7 @@ func requireAdmin(c *td.Client, m *td.Message) bool {
 	status, err := cache.GetUserAdmin(c, m.ChatId, m.SenderID(), false)
 	if err != nil {
 		c.Logger.Warn("failed to get user admin status", "error", err)
-		_, _ = m.ReplyText(c, "Unable to verify administrator status.", nil)
+		_, _ = m.ReplyText(c, "Gagal verifikasi status admin.", nil)
 		return false
 	}
 
@@ -33,7 +33,7 @@ func requireAdmin(c *td.Client, m *td.Message) bool {
 	case *td.ChatMemberStatusCreator, *td.ChatMemberStatusAdministrator:
 		return true
 	default:
-		_, _ = m.ReplyText(c, "You must be an administrator to use this command.", nil)
+		_, _ = m.ReplyText(c, "Lu harus jadi admin buat pake perintah ini.", nil)
 		return false
 	}
 }
@@ -49,12 +49,12 @@ func authListHandler(c *td.Client, m *td.Message) error {
 
 	authUsers := db.Instance.GetAuthUsers(m.ChatId)
 	if len(authUsers) == 0 {
-		_, err := m.ReplyText(c, "No authorized users found.", nil)
+		_, err := m.ReplyText(c, "Gak ada user yang diizinkan.", nil)
 		return err
 	}
 
 	var text strings.Builder
-	text.WriteString("<b>Authorized Users</b>\n\n")
+	text.WriteString("<b>User yang Diizinkan</b>\n\n")
 
 	for _, userID := range authUsers {
 		fmt.Fprintf(
@@ -90,13 +90,13 @@ func addAuthHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if db.Instance.IsAuthUser(chatID, userID) {
-		_, err = m.ReplyText(c, "This user is already authorized.", nil)
+		_, err = m.ReplyText(c, "User ini udah diizinkan.", nil)
 		return err
 	}
 
 	if err = db.Instance.AddAuthUser(chatID, userID); err != nil {
 		c.Logger.Error("failed to add authorized user", "chat_id", chatID, "user_id", userID, "error", err)
-		_, replyErr := m.ReplyText(c, "Failed to authorize the user.", nil)
+		_, replyErr := m.ReplyText(c, "Gagal ngizinkan user.", nil)
 		if replyErr != nil {
 			return replyErr
 		}
@@ -106,7 +106,7 @@ func addAuthHandler(c *td.Client, m *td.Message) error {
 
 	_, err = m.ReplyText(
 		c,
-		fmt.Sprintf("User %d has been authorized.", userID),
+		fmt.Sprintf("User %d udah diizinkan.", userID),
 		nil,
 	)
 	return err
@@ -133,14 +133,14 @@ func removeAuthHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if !db.Instance.IsAuthUser(chatID, userID) {
-		_, err = m.ReplyText(c, "This user is not authorized.", nil)
+		_, err = m.ReplyText(c, "User ini gak diizinkan.", nil)
 		return err
 	}
 
 	if err = db.Instance.RemoveAuthUser(chatID, userID); err != nil {
 		c.Logger.Error("failed to remove authorized user", "chat_id", chatID, "user_id", userID, "error", err)
 
-		_, replyErr := m.ReplyText(c, "Failed to remove authorized user.", nil)
+		_, replyErr := m.ReplyText(c, "Gagal hapus user yang diizinkan.", nil)
 		if replyErr != nil {
 			return replyErr
 		}
@@ -148,6 +148,6 @@ func removeAuthHandler(c *td.Client, m *td.Message) error {
 		return td.EndGroups
 	}
 
-	_, err = m.ReplyText(c, fmt.Sprintf("User %d has been removed from the authorized list.", userID), nil)
+	_, err = m.ReplyText(c, fmt.Sprintf("User %d udah dihapus dari daftar yang diizinkan.", userID), nil)
 	return err
 }

@@ -13,8 +13,9 @@ import (
 	"ashokshau/tgmusic/internal/calls"
 	"ashokshau/tgmusic/internal/utils"
 	"fmt"
+	"html"
+	"log"
 	"math"
-	"strconv"
 	"strings"
 
 	td "github.com/AshokShau/gotdbot"
@@ -29,18 +30,18 @@ func queueHandler(c *td.Client, m *td.Message) error {
 
 	chat, err := c.GetChat(chatID)
 	if err != nil {
-		_, _ = m.ReplyText(c, "Error fetching chat information.", nil)
+		_, _ = m.ReplyText(c, "Gagal ambil info chat.", nil)
 		return nil
 	}
 
 	queue := cache.ChatCache.GetQueue(chatID)
 	if len(queue) == 0 {
-		_, _ = m.ReplyText(c, "The queue is empty.", nil)
+		_, _ = m.ReplyText(c, "Antreannya kosong.", nil)
 		return nil
 	}
 
 	if !cache.ChatCache.IsActive(chatID) {
-		_, _ = m.ReplyText(c, "The bot is not streaming in the video chat.", nil)
+		_, _ = m.ReplyText(c, "Bot lagi gak streaming di video chat.", nil)
 		return nil
 	}
 
@@ -48,47 +49,47 @@ func queueHandler(c *td.Client, m *td.Message) error {
 	playedTime, _ := calls.Calls.PlayedTime(chatID)
 
 	var b strings.Builder
-	b.WriteString(fmt.Sprintf("<b>Queue for %s</b>\n\n", chat.Title))
-
-	b.WriteString("<b>Now Playing:</b>\n")
-	b.WriteString(fmt.Sprintf("• <b>Title:</b> <code>%s</code>\n", truncate(current.Name, 45)))
-	b.WriteString(fmt.Sprintf("• <b>By:</b> %s\n", current.User))
-	b.WriteString(fmt.Sprintf("• <b>Duration:</b> %s min\n", utils.SecToMin(current.Duration)))
-	b.WriteString("• <b>Loop:</b> ")
+	b.WriteString("<h3>📋 Antrean di ")
+	b.WriteString(html.EscapeString(chat.Title))
+	b.WriteString("</h3>")
+	b.WriteString("<table bordered>")
+	b.WriteString("<tr><th colspan='2'>🎧 Sedang Diputar</th></tr>")
+	b.WriteString(fmt.Sprintf("<tr><td><b>Judul</b></td><td><code>%s</code></td></tr>", truncate(current.Name, 45)))
+	b.WriteString(fmt.Sprintf("<tr><td><b>Oleh</b></td><td>%s</td></tr>", current.User))
+	b.WriteString(fmt.Sprintf("<tr><td><b>Durasi</b></td><td>%s min</td></tr>", utils.SecToMin(current.Duration)))
+	b.WriteString("<tr><td><b>Loop</b></td><td>")
 	if current.Loop > 0 {
-		b.WriteString("On\n")
+		b.WriteString("On</td></tr>")
 	} else {
-		b.WriteString("Off\n")
+		b.WriteString("Off</td></tr>")
 	}
-	b.WriteString("• <b>Progress:</b> ")
+	b.WriteString("<tr><td><b>Progress</b></td><td>")
 	if playedTime > 0 && playedTime < math.MaxInt {
 		b.WriteString(utils.SecToMin(int32(playedTime)))
 	} else {
 		b.WriteString("0:00")
 	}
-	b.WriteString(" min\n")
+	b.WriteString(" min</td></tr>")
+	b.WriteString("</table>")
 
 	if len(queue) > 1 {
-		b.WriteString(fmt.Sprintf("\n<b>Next Up (%d):</b>\n", len(queue)-1))
-
+		b.WriteString(fmt.Sprintf("<p><b>Berikutnya (%d):</b></p>", len(queue)-1))
+		b.WriteString("<table striped>")
 		for i, song := range queue[1:] {
 			if i >= 14 {
 				break
 			}
-			b.WriteString(strconv.Itoa(i + 1))
-			b.WriteString(". <code>")
-			b.WriteString(truncate(song.Name, 45))
-			b.WriteString("</code> | ")
-			b.WriteString(utils.SecToMin(song.Duration))
-			b.WriteString(" min\n")
+			fmt.Fprintf(&b, "<tr><td>%d</td><td><code>%s</code></td><td>%s min</td></tr>",
+				i+1, truncate(song.Name, 45), utils.SecToMin(song.Duration))
 		}
+		b.WriteString("</table>")
 
 		if len(queue) > 15 {
-			b.WriteString(fmt.Sprintf("...and %d more tracks\n", len(queue)-15))
+			b.WriteString(fmt.Sprintf("<p>...dan %d lagu lagi</p>", len(queue)-15))
 		}
 	}
 
-	b.WriteString(fmt.Sprintf("\n<b>Total:</b> %d tracks", len(queue)))
+	b.WriteString(fmt.Sprintf("<p><b>Total:</b> %d lagu</p>", len(queue)))
 
 	text := b.String()
 	if len(text) > 4096 {
@@ -108,7 +109,11 @@ func queueHandler(c *td.Client, m *td.Message) error {
 		text = sb.String()
 	}
 
-	_, err = m.ReplyText(c, text, replyOpts)
+	_, err = m.EditRichMessageHTML(c, text, &td.EditRichTextOpts{})
+	if err != nil {
+		log.Printf("rich queue page failed in chat %d: %v, falling back", chatID, err)
+		_, err = m.ReplyText(c, text, replyOpts)
+	}
 	if err != nil {
 		c.Logger.Warnf("send queue in chat %d: %v", chatID, err)
 	}

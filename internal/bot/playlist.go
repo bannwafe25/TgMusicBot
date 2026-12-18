@@ -26,14 +26,14 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 
 	args := Args(m)
 	if args == "" {
-		_, err := m.ReplyText(c, "<b>Usage:</b> /createplaylist [playlist name]", replyOpts)
+		_, err := m.ReplyText(c, "<b>Caranya:</b> /createplaylist [nama playlist]", replyOpts)
 		return err
 	}
 
 	userPlaylists, err := db.Instance.GetUserPlaylists(userID)
 	if err != nil {
 		c.Logger.Errorf("load playlists before creation: %v", err)
-		_, err = m.ReplyText(c, "Unable to fetch your playlists. Please try again later.", nil)
+		_, err = m.ReplyText(c, "Gagal load playlist lu. Coba lagi nanti ya.", nil)
 		if err != nil {
 			c.Logger.Warnf("send playlist load failure in chat %d: %v", m.ChatId, err)
 		}
@@ -41,7 +41,7 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if len(userPlaylists) >= 10 {
-		_, _ = m.ReplyText(c, "You have reached the maximum limit of 10 playlists.", nil)
+		_, _ = m.ReplyText(c, "Lu udah nyampe batas maksimal 10 playlist.", nil)
 		return td.EndGroups
 	}
 
@@ -52,7 +52,7 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 	playlistID, err := db.Instance.CreatePlaylist(args, userID)
 	if err != nil {
 		c.Logger.Errorf("create playlist: %v", err)
-		_, err = m.ReplyText(c, "Unable to create playlist. Please try again.", nil)
+		_, err = m.ReplyText(c, "Gagal bikin playlist. Coba lagi ya.", nil)
 		if err != nil {
 			c.Logger.Warnf("send playlist creation failure in chat %d: %v", m.ChatId, err)
 		}
@@ -62,7 +62,7 @@ func createPlaylistHandler(c *td.Client, m *td.Message) error {
 	_, err = m.ReplyText(
 		c,
 		fmt.Sprintf(
-			"Playlist <b>%s</b> has been created successfully.\nID: <code>%s</code>",
+			"Playlist <b>%s</b> berhasil dibikin.\nID: <code>%s</code>",
 			args,
 			playlistID,
 		),
@@ -81,7 +81,7 @@ func deletePlaylistHandler(c *td.Client, m *td.Message) error {
 	if args == "" {
 		_, err := m.ReplyText(
 			c,
-			"<b>Usage:</b> /deleteplaylist [playlist id]",
+			"<b>Caranya:</b> /deleteplaylist [id playlist]",
 			&td.SendMessageOpts{ParseMode: "HTML"},
 		)
 		return err
@@ -91,7 +91,7 @@ func deletePlaylistHandler(c *td.Client, m *td.Message) error {
 	if err != nil {
 		_, err := m.ReplyText(
 			c,
-			"The specified playlist could not be found. Please check the playlist ID.",
+			"Playlist yang dimaksud gak ketemu. Cek lagi id playlist-nya ya.",
 			nil,
 		)
 		return err
@@ -100,7 +100,7 @@ func deletePlaylistHandler(c *td.Client, m *td.Message) error {
 	if playlist.UserID != userID {
 		_, err := m.ReplyText(
 			c,
-			"You can only delete playlists that you created.",
+			"Lu cuma bisa hapus playlist yang lu bikin sendiri.",
 			nil,
 		)
 		return err
@@ -111,7 +111,7 @@ func deletePlaylistHandler(c *td.Client, m *td.Message) error {
 		c.Logger.Errorf("delete playlist: %v", err)
 		_, err := m.ReplyText(
 			c,
-			"Unable to delete playlist. Please try again.",
+			"Gagal hapus playlist. Coba lagi ya.",
 			nil,
 		)
 		if err != nil {
@@ -122,7 +122,7 @@ func deletePlaylistHandler(c *td.Client, m *td.Message) error {
 
 	_, err = m.ReplyText(
 		c,
-		fmt.Sprintf("Playlist <b>%s</b> has been deleted successfully.", playlist.Name),
+		fmt.Sprintf("Playlist <b>%s</b> berhasil dihapus.", playlist.Name),
 		&td.SendMessageOpts{ParseMode: "HTML"},
 	)
 
@@ -137,7 +137,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	if len(args) != 2 {
 		_, err := m.ReplyText(
 			c,
-			"<b>Usage:</b> /addtoplaylist [playlist id] [song url]",
+			"<b>Caranya:</b> /addtoplaylist [id playlist] [url lagu]",
 			&td.SendMessageOpts{ParseMode: "HTML"},
 		)
 		return err
@@ -150,7 +150,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	if err != nil {
 		_, err := m.ReplyText(
 			c,
-			"The specified playlist could not be found. Please verify the playlist ID.",
+			"Playlist yang dimaksud gak ketemu. Cek lagi id playlist-nya ya.",
 			nil,
 		)
 		return err
@@ -159,7 +159,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	if playlist.UserID != userID {
 		_, err := m.ReplyText(
 			c,
-			"You can only modify playlists that you created.",
+			"Lu cuma bisa ubah playlist yang lu bikin sendiri.",
 			nil,
 		)
 		return err
@@ -169,7 +169,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	if !wrapper.IsValid() {
 		_, err := m.ReplyText(
 			c,
-			"The provided URL is invalid or the platform is not supported.",
+			"URL-nya gak valid atau platform-nya gak didukung.",
 			nil,
 		)
 		return err
@@ -180,7 +180,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 		c.Logger.Warnf("load playlist track info in chat %d: %v", m.ChatId, err)
 		_, err := m.ReplyText(
 			c,
-			"Unable to retrieve track information. Please try again.",
+			"Gagal ambil info lagu. Coba lagi ya.",
 			nil,
 		)
 		if err != nil {
@@ -192,7 +192,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	if trackInfo.Results == nil || len(trackInfo.Results) == 0 {
 		_, err := m.ReplyText(
 			c,
-			"No playable tracks were found for the provided link.",
+			"Gak ada lagu yang bisa diputar dari link itu.",
 			nil,
 		)
 		return err
@@ -211,7 +211,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 		c.Logger.Errorf("add track to playlist: %v", err)
 		_, err := m.ReplyText(
 			c,
-			"Unable to add the track to the playlist. Please try again.",
+			"Gagal nambahin lagu ke playlist. Coba lagi ya.",
 			nil,
 		)
 		if err != nil {
@@ -223,7 +223,7 @@ func addToPlaylistHandler(c *td.Client, m *td.Message) error {
 	_, err = m.ReplyText(
 		c,
 		fmt.Sprintf(
-			"Track <b>%s</b> has been added to playlist <b>%s</b>.",
+			"Lagu <b>%s</b> udah ditambahin ke playlist <b>%s</b>.",
 			song.Name,
 			playlist.Name,
 		),
@@ -242,7 +242,7 @@ func removeFromPlaylistHandler(c *td.Client, m *td.Message) error {
 	if len(args) != 2 {
 		_, err := m.ReplyText(
 			c,
-			"<b>Usage:</b> /removefromplaylist [playlist id] [song number or url]",
+			"<b>Caranya:</b> /removefromplaylist [id playlist] [nomor atau url lagu]",
 			&td.SendMessageOpts{ParseMode: "HTML"},
 		)
 		return err
@@ -253,12 +253,12 @@ func removeFromPlaylistHandler(c *td.Client, m *td.Message) error {
 
 	playlist, err := db.Instance.GetPlaylist(playlistID)
 	if err != nil {
-		_, err = m.ReplyText(c, "Playlist not found.", nil)
+		_, err = m.ReplyText(c, "Playlist gak ketemu.", nil)
 		return err
 	}
 
 	if playlist.UserID != userID {
-		_, err = m.ReplyText(c, "You do not own this playlist.", nil)
+		_, err = m.ReplyText(c, "Playlist ini bukan punya lu.", nil)
 		return err
 	}
 
@@ -267,7 +267,7 @@ func removeFromPlaylistHandler(c *td.Client, m *td.Message) error {
 
 	if err == nil {
 		if songIndex < 1 || songIndex > len(playlist.Songs) {
-			_, err := m.ReplyText(c, "Invalid song number.", nil)
+			_, err := m.ReplyText(c, "Nomor lagu gak valid.", nil)
 			return err
 		}
 		trackID = playlist.Songs[songIndex-1].TrackID
@@ -281,21 +281,21 @@ func removeFromPlaylistHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if trackID == "" {
-		_, err = m.ReplyText(c, "Song not found in playlist.", nil)
+		_, err = m.ReplyText(c, "Lagunya gak ketemu di playlist.", nil)
 		return err
 	}
 
 	err = db.Instance.RemoveSongFromPlaylist(playlistID, trackID)
 	if err != nil {
 		c.Logger.Errorf("remove song from playlist: %v", err)
-		_, err = m.ReplyText(c, "Unable to remove the song. Please try again.", nil)
+		_, err = m.ReplyText(c, "Gagal hapus lagu. Coba lagi ya.", nil)
 		if err != nil {
 			c.Logger.Warnf("send playlist removal failure in chat %d: %v", m.ChatId, err)
 		}
 		return err
 	}
 
-	_, err = m.ReplyText(c, fmt.Sprintf("Song removed from playlist '%s'.", playlist.Name), nil)
+	_, err = m.ReplyText(c, fmt.Sprintf("Lagu dihapus dari playlist '%s'.", playlist.Name), nil)
 	return err
 }
 
@@ -306,7 +306,7 @@ func playlistInfoHandler(c *td.Client, m *td.Message) error {
 	if args == "" {
 		_, err := m.ReplyText(
 			c,
-			"<b>Usage:</b> /playlistinfo [playlist id]",
+			"<b>Caranya:</b> /playlistinfo [id playlist]",
 			&td.SendMessageOpts{ParseMode: "HTML"},
 		)
 		return err
@@ -314,7 +314,7 @@ func playlistInfoHandler(c *td.Client, m *td.Message) error {
 
 	playlist, err := db.Instance.GetPlaylist(args)
 	if err != nil {
-		_, err = m.ReplyText(c, "Playlist not found.", nil)
+		_, err = m.ReplyText(c, "Playlist gak ketemu.", nil)
 		return err
 	}
 
@@ -329,7 +329,7 @@ func playlistInfoHandler(c *td.Client, m *td.Message) error {
 	}
 
 	text := fmt.Sprintf(
-		"<b>Playlist Info</b>\n\n<b>Name:</b> %s\n<b>Owner:</b> %s\n<b>Songs:</b> %d\n\n%s",
+		"<b>Info Playlist</b>\n\n<b>Nama:</b> %s\n<b>Owner:</b> %s\n<b>Lagu:</b> %d\n\n%s",
 		playlist.Name,
 		ownerName,
 		len(playlist.Songs),
@@ -338,15 +338,15 @@ func playlistInfoHandler(c *td.Client, m *td.Message) error {
 
 	if len([]rune(text)) > 3000 {
 		var sb strings.Builder
-		sb.WriteString("<h5>🎵 Playlist Info</h5>")
-		sb.WriteString(fmt.Sprintf("<p><b>Name:</b> %s<br><b>Owner:</b> %s<br><b>Songs:</b> %d</p>", html.EscapeString(playlist.Name), html.EscapeString(ownerName), len(playlist.Songs)))
+		sb.WriteString("<h5>🎵 Info Playlist</h5>")
+		sb.WriteString(fmt.Sprintf("<p><b>Nama:</b> %s<br><b>Owner:</b> %s<br><b>Lagu:</b> %d</p>", html.EscapeString(playlist.Name), html.EscapeString(ownerName), len(playlist.Songs)))
 		sb.WriteString("<details>")
-		sb.WriteString("<summary><b>📜 Click to View Songs</b></summary>")
+		sb.WriteString("<summary><b>📜 Klik buat Liat Daftar Lagu</b></summary>")
 		sb.WriteString("<br>")
 		sb.WriteString("<table bordered striped>")
 		sb.WriteString("<tr>")
 		sb.WriteString("<th align='center'><b>#</b></th>")
-		sb.WriteString("<th align='left'><b>Song Title</b></th>")
+		sb.WriteString("<th align='left'><b>Judul Lagu</b></th>")
 		sb.WriteString("</tr>")
 
 		for i, song := range playlist.Songs {
@@ -384,7 +384,7 @@ func myPlaylistsHandler(c *td.Client, m *td.Message) error {
 	playlists, err := db.Instance.GetUserPlaylists(userID)
 	if err != nil {
 		c.Logger.Errorf("load playlists: %v", err)
-		_, err := m.ReplyText(c, "Unable to load playlists. Please try again.", nil)
+		_, err := m.ReplyText(c, "Gagal load playlist. Coba lagi ya.", nil)
 		if err != nil {
 			c.Logger.Warnf("send playlist load failure in chat %d: %v", m.ChatId, err)
 		}
@@ -392,7 +392,7 @@ func myPlaylistsHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if len(playlists) == 0 {
-		_, err := m.ReplyText(c, "You do not have any playlists.", nil)
+		_, err := m.ReplyText(c, "Lu belum punya playlist.", nil)
 		return err
 	}
 
@@ -406,7 +406,7 @@ func myPlaylistsHandler(c *td.Client, m *td.Message) error {
 
 	_, err = m.ReplyText(
 		c,
-		fmt.Sprintf("<b>My Playlists</b>\n\n%s", strings.Join(playlistInfo, "\n")),
+		fmt.Sprintf("<b>Playlist Gue</b>\n\n%s", strings.Join(playlistInfo, "\n")),
 		&td.SendMessageOpts{ParseMode: "HTML"},
 	)
 

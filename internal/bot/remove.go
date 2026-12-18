@@ -26,19 +26,19 @@ func removeHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if !cache.ChatCache.IsActive(chatID) {
-		_, _ = m.ReplyText(c, "The bot is not streaming in the video chat.", nil)
+		_, _ = m.ReplyText(c, "Bot lagi gak streaming di video chat.", nil)
 		return nil
 	}
 
 	queue := cache.ChatCache.GetQueue(chatID)
 	if len(queue) == 0 {
-		_, _ = m.ReplyText(c, "The queue is currently empty.", nil)
+		_, _ = m.ReplyText(c, "Antreannya lagi kosong.", nil)
 		return nil
 	}
 
 	args := Args(m)
 	if args == "" {
-		_, _ = m.ReplyText(c, "<b>Usage:</b> <code>/remove [track number or range]</code>\n\nExamples:\n- <code>/remove 1</code> (removes track #1)\n- <code>/remove 1-5</code> (removes tracks 1 to 5)\n- <code>/remove 1,3,5</code> (removes tracks 1, 3, and 5)", replyOpts)
+		_, _ = m.ReplyText(c, "<b>Caranya:</b> <code>/remove [nomor atau rentang lagu]</code>\n\nContoh:\n- <code>/remove 1</code> (hapus lagu #1)\n- <code>/remove 1-5</code> (hapus lagu 1 sampai 5)\n- <code>/remove 1,3,5</code> (hapus lagu 1, 3, dan 5)", replyOpts)
 		return nil
 	}
 
@@ -75,7 +75,7 @@ func removeHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if len(tracksToRemove) == 0 {
-		_, _ = m.ReplyText(c, "Please provide a valid track number or range.", nil)
+		_, _ = m.ReplyText(c, "Masukin nomor atau rentang lagu yang valid ya.", nil)
 		return nil
 	}
 
@@ -89,7 +89,7 @@ func removeHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if len(sortedTracks) == 0 {
-		_, _ = m.ReplyText(c, "No valid tracks to remove.", nil)
+		_, _ = m.ReplyText(c, "Gak ada lagu yang valid buat dihapus.", nil)
 		return nil
 	}
 
@@ -103,9 +103,9 @@ func removeHandler(c *td.Client, m *td.Message) error {
 
 	var err error
 	if len(sortedTracks) == 1 {
-		_, err = m.ReplyText(c, fmt.Sprintf("Track #%d has been removed by %s.", sortedTracks[0], firstName(c, m)), replyOpts)
+		_, err = m.ReplyText(c, fmt.Sprintf("Lagu #%d dihapus oleh %s.", sortedTracks[0], firstName(c, m)), replyOpts)
 	} else {
-		_, err = m.ReplyText(c, fmt.Sprintf("%d tracks have been removed by %s.", len(sortedTracks), firstName(c, m)), replyOpts)
+		_, err = m.ReplyText(c, fmt.Sprintf("%d lagu dihapus oleh %s.", len(sortedTracks), firstName(c, m)), replyOpts)
 	}
 	if err != nil {
 		c.Logger.Warnf("send queue removal in chat %d: %v", chatID, err)

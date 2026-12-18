@@ -76,10 +76,10 @@ func adminMode(c *td.Client, m *td.Message) bool {
 		if db.Instance.IsAdmin(chatID, userID) || db.Instance.IsAuthUser(chatID, userID) {
 			return true
 		}
-		_, _ = m.ReplyText(c, "You must be an administrator to use this command.", nil)
+		_, _ = m.ReplyText(c, "Lu harus jadi admin buat pake perintah ini.", nil)
 		return false
 	default:
-		_, _ = m.ReplyText(c, "You are not authorized to use this command.", nil)
+		_, _ = m.ReplyText(c, "Lu gak diizinkan pake perintah ini.", nil)
 		return false
 	}
 }
@@ -103,10 +103,10 @@ func adminModeCB(c *td.Client, cb *td.UpdateNewCallbackQuery) bool {
 		if db.Instance.IsAdmin(chatID, userID) || db.Instance.IsAuthUser(chatID, userID) {
 			return true
 		}
-		_ = cb.Answer(c, "You must be an administrator to use this action.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Lu harus jadi admin buat aksi ini.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return false
 	default:
-		_ = cb.Answer(c, "You are not authorized to use this action.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Lu gak diizinkan buat aksi ini.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return false
 	}
 }
@@ -136,7 +136,7 @@ func playMode(c *td.Client, m *td.Message) bool {
 			return SenderID(a.MemberId) == senderID
 		})
 		if !admin && !db.Instance.IsAuthUser(chatID, senderID) {
-			_, _ = m.ReplyText(c, "Play mode is enabled. Only administrators and authorized users can start playback.", nil)
+			_, _ = m.ReplyText(c, "Mode putar aktif. Cuma admin dan user yang diizinkan yang bisa mulai pemutar.", nil)
 			return false
 		}
 	}

@@ -51,7 +51,7 @@ func settingsHandler(c *td.Client, m *td.Message) error {
 		return td.EndGroups
 	}
 	if _, err := db.Instance.GetCleanSettings(chatID); err != nil {
-		_, _ = m.ReplyText(c, "Unable to load settings. Please try again later.", nil)
+		_, _ = m.ReplyText(c, "Gagal load pengaturan. Coba lagi nanti ya.", nil)
 		return td.EndGroups
 	}
 	var err error
@@ -73,7 +73,7 @@ func settingsHandler(c *td.Client, m *td.Message) error {
 		return nil
 	}
 
-	text := fmt.Sprintf("<u><b>%s settings</b></u>\n\nClick the buttons below to change this chat's current settings.",
+	text := fmt.Sprintf("<u><b>Pengaturan %s</b></u>\n\nKlik tombol di bawah buat ubah pengaturan grup ini.",
 		html.EscapeString(chat.Title))
 
 	_, err = m.ReplyText(c, text, &td.SendMessageOpts{ReplyMarkup: cleanSettingsKeyboard(chatID, playModeStr, getAdminMode, cmdDelete, language, autoplay), ParseMode: td.ParseModeHTML})
@@ -90,22 +90,22 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 	chat, err := c.GetChat(chatID)
 	if err != nil {
 		c.Logger.Warnf("get settings callback chat %d: %v", chatID, err)
-		_ = cb.Answer(c, "Unable to check this chat right now.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Gagal cek chat ini sekarang.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 	if chat == nil {
-		_ = cb.Answer(c, "These settings are available only in groups.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Pengaturan ini cuma bisa dipake di grup.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 	switch kind := chat.Type.(type) {
 	case *td.ChatTypeBasicGroup:
 	case *td.ChatTypeSupergroup:
 		if kind.IsChannel {
-			_ = cb.Answer(c, "These settings are available only in groups.", &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = cb.Answer(c, "Pengaturan ini cuma bisa dipake di grup.", &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 	default:
-		_ = cb.Answer(c, "These settings are available only in groups.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Pengaturan ini cuma bisa dipake di grup.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 	if accessErr := cache.SettingsAccess(c, chatID, cb.SenderUserId, "main"); accessErr != nil {
@@ -115,13 +115,13 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 
 	data := cb.DataString()
 	if data == "settings_main" {
-		_ = cb.Answer(c, "Update your chat settings", nil)
+		_ = cb.Answer(c, "Update pengaturan grup lu", nil)
 		return nil
 	}
 
 	parts := strings.Split(data, "_")
 	if len(parts) < 2 || parts[0] != "settings" {
-		_ = cb.Answer(c, "Invalid settings button. Open /settings again.", nil)
+		_ = cb.Answer(c, "Tombol pengaturan gak valid. Buka /settings lagi.", nil)
 		return nil
 	}
 	settingType := parts[1]
@@ -131,7 +131,7 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 	}
 	_, err = db.Instance.GetCleanSettings(chatID)
 	if err != nil {
-		_ = cb.Answer(c, "Unable to load settings. Try again later.", nil)
+		_ = cb.Answer(c, "Gagal load pengaturan. Coba lagi nanti ya.", nil)
 		return nil
 	}
 	if settingType == "autodelete" || settingType == "timer" {
@@ -150,7 +150,7 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 			err = db.Instance.SetAutoDeleteMinutes(chatID, value)
 		}
 	} else if len(parts) != 2 {
-		_ = cb.Answer(c, "This settings button is outdated. Open /settings again.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Tombol pengaturannya udah kedaluwarsa. Buka /settings lagi.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	} else {
 		switch settingType {
@@ -158,7 +158,7 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 			cmdDelete := db.Instance.GetCmdDelete(chatID)
 			if !cmdDelete {
 				if !cache.BotCanDeleteCommands(c, chatID) {
-					_ = cb.Answer(c, "I don't have permission to delete messages in this chat.", &td.CallbackAnswerOpts{ShowAlert: true})
+					_ = cb.Answer(c, "Gue gak punya izin hapus pesan di chat ini.", &td.CallbackAnswerOpts{ShowAlert: true})
 					return nil
 				}
 				err = db.Instance.SetCmdDelete(chatID, true)
@@ -177,22 +177,22 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 			err = db.Instance.SetAdminMode(chatID, newMode)
 		case "autoplay":
 			if !cache.ChatCache.IsActive(chatID) {
-				_ = cb.Answer(c, "Bot is not streaming.", &td.CallbackAnswerOpts{ShowAlert: true})
+				_ = cb.Answer(c, "Bot lagi gak streaming.", &td.CallbackAnswerOpts{ShowAlert: true})
 				return nil
 			}
 			autoplay := cache.ChatCache.GetAutoplay(chatID)
 			cache.ChatCache.SetAutoplay(chatID, !autoplay)
 		case "lang":
-			_ = cb.Answer(c, "Language selection is not yet implemented via this menu.", &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = cb.Answer(c, "Pilihan bahasa belum tersedia di menu ini.", &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		default:
-			_ = cb.Answer(c, "Unknown setting", &td.CallbackAnswerOpts{ShowAlert: true})
+			_ = cb.Answer(c, "Pengaturan gak dikenal", &td.CallbackAnswerOpts{ShowAlert: true})
 			return nil
 		}
 
 	}
 	if err != nil {
-		_ = cb.Answer(c, "Unable to save settings. Please try again.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Gagal simpan pengaturan. Coba lagi ya.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
@@ -212,7 +212,7 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 		return nil
 	}
 
-	text := fmt.Sprintf("<u><b>%s settings</b></u>\n\nClick the buttons below to change this chat's current settings.",
+	text := fmt.Sprintf("<u><b>Pengaturan %s</b></u>\n\nKlik tombol di bawah buat ubah pengaturan grup ini.",
 		html.EscapeString(chat.Title))
 
 	_, err = cb.EditMessageText(c, text, &td.EditMessageTextOpts{ReplyMarkup: cleanSettingsKeyboard(chatID, playModeStr, getAdminMode, cmdDelete, language, autoplay), ParseMode: td.ParseModeHTML})
@@ -220,7 +220,7 @@ func settingsCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery, cancel
 		return fmt.Errorf("edit settings message in chat %d: %w", chatID, err)
 	}
 
-	_ = cb.Answer(c, "Settings updated", nil)
+	_ = cb.Answer(c, "Pengaturan diupdate", nil)
 	return nil
 }
 
@@ -269,8 +269,8 @@ func cleanSettingsKeyboard(chatID int64, playMode, adminMode string, cmdDelete b
 		return 1
 	}
 	rows := [][]td.InlineKeyboardButton{
-		{button("Auto-delete: "+state(settings.AutoDelete), fmt.Sprintf("settings_autodelete_%d", next(settings.AutoDelete)))},
-		{button(fmt.Sprintf("Delete after: %d minutes", settings.Minutes), "settings_main")},
+		{button("Hapus Otomatis: "+state(settings.AutoDelete), fmt.Sprintf("settings_autodelete_%d", next(settings.AutoDelete)))},
+		{button(fmt.Sprintf("Hapus setelah: %d menit", settings.Minutes), "settings_main")},
 	}
 	var timers []td.InlineKeyboardButton
 	for minutes := 2; minutes <= 7; minutes++ {

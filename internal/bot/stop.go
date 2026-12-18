@@ -23,12 +23,12 @@ func stopHandler(c *td.Client, m *td.Message) error {
 
 	chatID := m.ChatId
 	if !cache.ChatCache.IsActive(chatID) {
-		_, _ = m.ReplyText(c, "The bot isn't streaming in the video chat.", nil)
+		_, _ = m.ReplyText(c, "Bot lagi gak streaming di video chat.", nil)
 		return nil
 	}
 
 	_ = calls.Calls.Stop(chatID, false)
-	_, err := m.ReplyText(c, fmt.Sprintf("<b>Stream ended by</b> %s", firstName(c, m)), replyOpts)
+	_, err := m.ReplyText(c, fmt.Sprintf("<b>Stream dihentikan oleh</b> %s", firstName(c, m)), replyOpts)
 	if err != nil {
 		c.Logger.Warnf("send stop confirmation in chat %d: %v", chatID, err)
 	}

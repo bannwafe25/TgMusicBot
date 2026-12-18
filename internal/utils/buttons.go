@@ -37,19 +37,19 @@ func url(text, link string, style gotdbot.ButtonStyle) gotdbot.InlineKeyboardBut
 	}
 }
 
-var CloseBtn = cb("Close", "vcplay_close", gotdbot.ButtonStyleDanger{})
-var HomeBtn = cb("Home", "help_back", gotdbot.ButtonStylePrimary{})
-var HelpBtn = cb("Help", "help_all", gotdbot.ButtonStyleDefault{})
-var UserBtn = cb("Users", "help_user", gotdbot.ButtonStyleDefault{})
-var AdminBtn = cb("Admins", "help_admin", gotdbot.ButtonStyleDefault{})
+var CloseBtn = cb("Tutup", "vcplay_close", gotdbot.ButtonStyleDanger{})
+var HomeBtn = cb("Beranda", "help_back", gotdbot.ButtonStylePrimary{})
+var HelpBtn = cb("Bantuan", "help_all", gotdbot.ButtonStyleDefault{})
+var UserBtn = cb("User", "help_user", gotdbot.ButtonStyleDefault{})
+var AdminBtn = cb("Admin", "help_admin", gotdbot.ButtonStyleDefault{})
 var OwnerBtn = cb("Owner", "help_owner", gotdbot.ButtonStyleDefault{})
 var DevsBtn = cb("Devs", "help_devs", gotdbot.ButtonStyleDefault{})
 var PlaylistBtn = cb("Playlist", "help_playlist", gotdbot.ButtonStyleDefault{})
 var AutoplayBtn = cb("Autoplay", "help_autoplay", gotdbot.ButtonStyleDefault{})
 
-var SourceCodeBtn = url("Source Code", "https://github.com/AshokShau/TgMusicBot", gotdbot.ButtonStylePrimary{})
-var channelBtn = url("Updates", config.SupportChannel, gotdbot.ButtonStyleDefault{})
-var groupBtn = url("Group", config.SupportGroup, gotdbot.ButtonStyleDefault{})
+var SourceCodeBtn = url("Kode Sumber", "https://github.com/AshokShau/TgMusicBot", gotdbot.ButtonStylePrimary{})
+var channelBtn = url("Update", config.SupportChannel, gotdbot.ButtonStyleDefault{})
+var groupBtn = url("Grup", config.SupportGroup, gotdbot.ButtonStyleDefault{})
 
 func SupportKeyboard() *gotdbot.ReplyMarkupInlineKeyboard {
 	return &gotdbot.ReplyMarkupInlineKeyboard{
@@ -69,19 +69,19 @@ func SupportBtn() *gotdbot.ReplyMarkupInlineKeyboard {
 }
 
 func SettingsKeyboard(playMode, adminMode string, cmdDelete bool, language string, autoplay bool) *gotdbot.ReplyMarkupInlineKeyboard {
-	playText := "Everyone"
+	playText := "Semua Orang"
 	if playMode == Admins {
-		playText = "Admins"
+		playText = "Admin"
 	}
 
-	deleteText := "False"
+	deleteText := "Tidak"
 	if cmdDelete {
-		deleteText = "True"
+		deleteText = "Ya"
 	}
 
-	adminText := "Everyone"
+	adminText := "Semua Orang"
 	if adminMode == Admins {
-		adminText = "Admins"
+		adminText = "Admin"
 	}
 
 	langText := "English"
@@ -89,23 +89,23 @@ func SettingsKeyboard(playMode, adminMode string, cmdDelete bool, language strin
 		langText = language
 	}
 
-	autoplayText := "Disabled"
+	autoplayText := "Nonaktif"
 	if autoplay {
-		autoplayText = "Enabled"
+		autoplayText = "Aktif"
 	}
 
 	return &gotdbot.ReplyMarkupInlineKeyboard{
 		Rows: [][]gotdbot.InlineKeyboardButton{
 			{
-				cb("Play Mode ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
+				cb("Mode Putar ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
 				cb(playText, "settings_play", gotdbot.ButtonStyleDefault{}),
 			},
 			{
-				cb("Command Delete ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
+				cb("Hapus Perintah ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
 				cb(deleteText, "settings_delete", gotdbot.ButtonStyleDefault{}),
 			},
 			{
-				cb("Admin Mode ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
+				cb("Mode Admin ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
 				cb(adminText, "settings_admin", gotdbot.ButtonStyleDefault{}),
 			},
 			{
@@ -113,7 +113,7 @@ func SettingsKeyboard(playMode, adminMode string, cmdDelete bool, language strin
 				cb(autoplayText, "settings_autoplay", gotdbot.ButtonStyleDefault{}),
 			},
 			{
-				cb("Language ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
+				cb("Bahasa ➜", "settings_main", gotdbot.ButtonStyleDefault{}),
 				cb(langText, "settings_lang", gotdbot.ButtonStyleDefault{}),
 			},
 			{CloseBtn},
@@ -203,7 +203,7 @@ func ControlButtons(mode string) *gotdbot.ReplyMarkupInlineKeyboard {
 func AddMeMarkup(username string) *gotdbot.ReplyMarkupInlineKeyboard {
 
 	addMeBtn := url(
-		"Aᴅᴅ ᴍᴇ ᴛᴏ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
+		"Tᴀᴍʙᴀʜ Gᴜᴇ Kᴇ ɢʀᴏᴜᴘ Lᴜ",
 		fmt.Sprintf("https://t.me/%s?startgroup=true", username),
 		gotdbot.ButtonStylePrimary{},
 	)
@@ -219,7 +219,7 @@ func AddMeMarkup(username string) *gotdbot.ReplyMarkupInlineKeyboard {
 }
 
 func PlayNowButton(trackID string) gotdbot.InlineKeyboardButton {
-	return cb("Play Now", PlayNowCallbackData(trackID), gotdbot.ButtonStyleDanger{})
+	return cb("Putar Sekarang", PlayNowCallbackData(trackID), gotdbot.ButtonStyleDanger{})
 }
 
 func QueueMarkup(trackID string) *gotdbot.ReplyMarkupInlineKeyboard {

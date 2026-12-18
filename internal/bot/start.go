@@ -23,7 +23,7 @@ func pingHandler(c *td.Client, m *td.Message) error {
 
 	start := time.Now()
 
-	msg, err := m.ReplyText(c, "Pinging… please wait…", nil)
+	msg, err := m.ReplyText(c, "Ping… tunggu bentar ya…", nil)
 	if err != nil {
 		return err
 	}
@@ -32,9 +32,9 @@ func pingHandler(c *td.Client, m *td.Message) error {
 	uptime := getFormattedDuration(time.Since(startTime))
 
 	response := fmt.Sprintf(
-		"<b>📊 System Performance Metrics</b>\n\n"+
-			"<b>Bot Latency:</b> <code>%d ms</code>\n"+
-			"<b>Uptime:</b> <code>%s</code>\n"+
+		"<b>📊 Performa Sistem</b>\n\n"+
+			"<b>Latensi Bot:</b> <code>%d ms</code>\n"+
+			"<b>Waktu Aktif:</b> <code>%s</code>\n"+
 			"<b>Go Routines:</b> <code>%d</code>\n",
 		latency, uptime, runtime.NumGoroutine(),
 	)
@@ -52,10 +52,10 @@ func startHandler(c *td.Client, m *td.Message) error {
 	if m.IsPrivate() {
 		response := fmt.Sprintf(
 			"<img src=\"%s\"/>\n"+
-				"<h3>Welcome, %s!</h3>\n"+
-				"<p><b>%s</b> lets you stream high-quality music and video directly in Telegram voice and video chats.</p>\n\n"+
-				"<p><b>Supported platforms:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, and many more.</p>\n\n"+
-				"<p>Use the buttons below to add the bot to your group or explore the available commands.</p>",
+				"<h3>Halo, %s!</h3>\n"+
+				"<p><b>%s</b> bisa muterin musik dan video kualitas tinggi langsung di voice chat & video chat Telegram.</p>\n\n"+
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
+				"<p>Pake tombol di bawah buat nambahin bot ke grup lu atau liat-liat perintah yang tersedia.</p>",
 			config.StartImg,
 			firstName(c, m),
 			c.Me().FirstName,
@@ -76,10 +76,10 @@ func startHandler(c *td.Client, m *td.Message) error {
 
 	uptime := getFormattedDuration(time.Since(startTime))
 	htmlText := fmt.Sprintf(
-		"<h3>%s is ready!</h3>\n"+
+		"<h3>%s siap dipake!</h3>\n"+
 			"<p><b>Uptime:</b> <code>%s</code></p>\n"+
-			"<p><i>A feature-rich music bot for your group video chats. Play your favorite tracks seamlessly.</i></p>\n\n"+
-			"<p><tg-button type=\"url\" url=\"%s\">Updates</tg-button> <tg-button type=\"url\" url=\"%s\">Group</tg-button></p>",
+			"<p><i>Bot pemutar musik premium buat grup & channel Telegram. Putar lagu favorit lu dengan lancar.</i></p>\n\n"+
+			"<p><tg-button type=\"url\" url=\"%s\">Update</tg-button> <tg-button type=\"url\" url=\"%s\">Grup</tg-button></p>",
 		c.Me().FirstName,
 		uptime,
 		config.SupportChannel,

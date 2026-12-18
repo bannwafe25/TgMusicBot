@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"html"
 	"strings"
+	"time"
 
 	td "github.com/AshokShau/gotdbot"
 	gogram "github.com/xAmarnath/gogram"
@@ -296,11 +297,18 @@ func (c *TelegramCalls) PlayNext(bot *td.Client, chatID int64) error {
 
 func (c *TelegramCalls) handleNoSong(bot *td.Client, chatID int64) error {
 	_ = c.Stop(chatID, false)
-	_, sendErr := bot.SendMessage(chatID, "🎵 Queue finished. Add more songs with /play.", nil)
+	msg, sendErr := bot.SendMessage(chatID, "🎵 Queue finished. Add more songs with /play.", nil)
 	if sendErr != nil {
 		logger.Warnf("send queue finished in chat %d: %v", chatID, sendErr)
+		return sendErr
 	}
-	return sendErr
+	go func() {
+		time.Sleep(2 * time.Minute)
+		if err := bot.DeleteMessages(chatID, []int64{msg.Id}, &td.DeleteMessagesOpts{Revoke: true}); err != nil {
+			logger.Warnf("delete queue finished message in chat %d: %v", chatID, err)
+		}
+	}()
+	return nil
 }
 
 func (c *TelegramCalls) playTrack(bot *td.Client, chatID int64, song *utils.PlayerCache) error {
@@ -331,18 +339,44 @@ func (c *TelegramCalls) PlayTrackWithMessage(bot *td.Client, reply *td.Message, 
 	}
 
 	text := fmt.Sprintf(
-		"<u><b>| Started streaming</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+		"<h3>🎧 Sedang Diputar</h3>"+
+			"<table bordered>"+
+			"<tr><th>Judul</th><td><a href='%s'>%s</a></td></tr>"+
+			"<tr><th>Durasi</th><td>%s min</td></tr>"+
+			"<tr><th>Diminta oleh</th><td>%s</td></tr>"+
+			"</table>"+
+			"<tg-button-row align=\"center\">"+
+			"<tg-button type=\"callback_data\" data=\"play_skip\" style=\"primary\">‣‣I</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"play_stop\" style=\"danger\">▢</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"play_pause\" style=\"primary\">II</tg-button>"+
+			"</tg-button-row>"+
+			"<tg-button-row align=\"center\">"+
+			"<tg-button type=\"callback_data\" data=\"play_add_to_list\" style=\"success\">➕</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Tutup</tg-button>"+
+			"</tg-button-row>",
 		html.EscapeString(song.URL),
 		html.EscapeString(song.Name),
 		utils.SecToMin(song.Duration),
 		html.EscapeString(song.User),
 	)
 
-	_, err := reply.EditText(bot, text, &td.EditMessageTextOpts{
-		ReplyMarkup:           utils.ControlButtons("play"),
-		ParseMode:             "HTML",
-		DisableWebPagePreview: true,
-	})
+	_, err := reply.EditRichMessageHTML(bot, text, &td.EditRichTextOpts{})
+
+	if err != nil && !strings.Contains(err.Error(), "MESSAGE_NOT_MODIFIED") {
+		logger.Warnf("rich now-playing failed in chat %d: %v, falling back to HTML", chatID, err)
+		text = fmt.Sprintf(
+			"<u><b>| Started streaming</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+			html.EscapeString(song.URL),
+			html.EscapeString(song.Name),
+			utils.SecToMin(song.Duration),
+			html.EscapeString(song.User),
+		)
+		_, err = reply.EditText(bot, text, &td.EditMessageTextOpts{
+			ReplyMarkup:           utils.ControlButtons("play"),
+			ParseMode:             "HTML",
+			DisableWebPagePreview: true,
+		})
+	}
 
 	if err != nil && !strings.Contains(err.Error(), "MESSAGE_NOT_MODIFIED") {
 		logger.Warnf("edit playback progress in chat %d: %v", chatID, err)

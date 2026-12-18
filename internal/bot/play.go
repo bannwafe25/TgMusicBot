@@ -40,7 +40,7 @@ func vPlayHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if !config.EnableVideoPlayback {
-		_, _ = m.ReplyText(c, "🎥 Video playback is currently disabled.\n\nAs more people use the bot, video streaming can sometimes cause lag and reduce music quality in voice chats. To ensure a smooth listening experience for everyone, this feature has been turned off for now.\n\nThanks for your support and understanding ❤️", nil)
+		_, _ = m.ReplyText(c, "🎥 Fitur video lagi dimatiin buat sementara.\n\nMakin banyak orang pake bot ini, streaming video kadang bikin lag dan nurunin kualitas musik di voice chat. Biar dengerannya tetap lancar buat semua orang, fitur ini dimatiin dulu ya.\n\nMakasih atas dukungan dan pengertiannya ❤️", nil)
 		return td.EndGroups
 	}
 	return handlePlay(c, m, true, false)
@@ -62,7 +62,7 @@ func fVPlayHandler(c *td.Client, m *td.Message) error {
 	}
 
 	if !config.EnableVideoPlayback {
-		_, _ = m.ReplyText(c, "🎥 Video playback is currently disabled.\n\nAs more people use the bot, video streaming can sometimes cause lag and reduce music quality in voice chats. To ensure a smooth listening experience for everyone, this feature has been turned off for now.\n\nThanks for your support and understanding ❤️", nil)
+		_, _ = m.ReplyText(c, "🎥 Fitur video lagi dimatiin buat sementara.\n\nMakin banyak orang pake bot ini, streaming video kadang bikin lag dan nurunin kualitas musik di voice chat. Biar dengerannya tetap lancar buat semua orang, fitur ini dimatiin dulu ya.\n\nMakasih atas dukungan dan pengertiannya ❤️", nil)
 		return td.EndGroups
 	}
 	return handlePlay(c, m, true, true)
@@ -72,7 +72,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 	chatID := m.ChatId
 
 	if queueLen := cache.ChatCache.GetQueueLength(chatID); queueLen > 10 {
-		_, _ = m.ReplyText(c, "Queue is full (max 10 tracks). Use /end to clear.", nil)
+		_, _ = m.ReplyText(c, "Antrean penuh (maks 10 lagu). Pake /end buat bersihin.", nil)
 		return td.EndGroups
 	}
 
@@ -83,7 +83,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 	if isReply {
 		rMsg, err = getRepliedMessage(c, m)
 		if err != nil {
-			_, err = m.ReplyText(c, "Invalid reply message.", nil)
+			_, err = m.ReplyText(c, "Pesan yang di-reply gak valid.", nil)
 			return err
 		}
 	}
@@ -98,7 +98,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 		playlist, err := db.Instance.GetPlaylist(input)
 		if err != nil {
 			c.Logger.Warnf("load playlist %s in chat %d: %v", input, chatID, err)
-			_, err = m.ReplyText(c, "❌ Playlist not found.", nil)
+			_, err = m.ReplyText(c, "❌ Playlist gak ketemu.", nil)
 			if err != nil {
 				c.Logger.Warnf("send playlist load failure in chat %d: %v", chatID, err)
 			}
@@ -107,11 +107,11 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 
 		tracks := db.ConvertSongsToTracks(playlist.Songs)
 		if len(tracks) == 0 {
-			_, err = m.ReplyText(c, "❌ Playlist is empty.", nil)
+			_, err = m.ReplyText(c, "❌ Playlist kosong.", nil)
 			return err
 		}
 
-		updater, err := m.ReplyText(c, "🔍 Searching playlist...", nil)
+		updater, err := m.ReplyText(c, "🔍 Nyari playlist...", nil)
 		if err != nil {
 			c.Logger.Warnf("send playlist search progress in chat %d: %v", chatID, err)
 			return td.EndGroups
@@ -124,7 +124,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 		rMsg, err = utils.GetMessage(c, input)
 		if err != nil {
 			c.Logger.Warn("failed to parse message", "error", err.Error())
-			_, err = m.ReplyText(c, "Invalid Telegram link.", nil)
+			_, err = m.ReplyText(c, "Link Telegram gak valid.", nil)
 			return err
 		}
 	}
@@ -138,7 +138,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 			if _, adminErr := cache.GetUserAdmin(c, chatID, m.SenderID(), false); adminErr == nil {
 				tracks := getProfileTracks(c, m.SenderID())
 				if len(tracks) > 0 && !cache.ChatCache.IsActive(chatID) {
-					updater, sendErr := m.ReplyText(c, "🔍 Loading profile songs...", nil)
+					updater, sendErr := m.ReplyText(c, "🔍 Load lagu dari profil...", nil)
 					if sendErr != nil {
 						return sendErr
 					}
@@ -146,11 +146,11 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 				}
 			}
 		}
-		_, _ = m.ReplyText(c, "<b>Usage:</b>\n/play [song or URL]\n\n<b>Supported Platforms:</b>\n- YouTube\n- Spotify\n- JioSaavn\n- Apple Music", &td.SendMessageOpts{ReplyMarkup: utils.SupportKeyboard(), ParseMode: "HTML"})
+		_, _ = m.ReplyText(c, "<b>Caranya:</b>\n/play [lagu atau URL]\n\n<b>Platform yang Didukung:</b>\n- YouTube\n- Spotify\n- JioSaavn\n- Apple Music", &td.SendMessageOpts{ReplyMarkup: utils.SupportKeyboard(), ParseMode: "HTML"})
 		return td.EndGroups
 	}
 
-	updater, err := m.ReplyText(c, "🔍 Searching and downloading...", nil)
+	updater, err := m.ReplyText(c, "🔍 Nyari dan ngunduh...", nil)
 	if err != nil {
 		c.Logger.Warnf("send playback progress in chat %d: %v", chatID, err)
 		return td.EndGroups
@@ -163,21 +163,21 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 	wrapper := downloader.NewDlWrapper(input)
 	if url != "" {
 		if !wrapper.IsValid() {
-			_, _ = updater.EditText(c, "Invalid URL or unsupported platform.\n\n<b>Supported Platforms:</b>\n- YouTube\n- Spotify\n- JioSaavn\n- Apple Music", &td.EditMessageTextOpts{ReplyMarkup: utils.SupportKeyboard(), ParseMode: "HTML"})
+			_, _ = updater.EditText(c, "URL gak valid atau platform gak didukung.\n\n<b>Platform yang Didukung:</b>\n- YouTube\n- Spotify\n- JioSaavn\n- Apple Music", &td.EditMessageTextOpts{ReplyMarkup: utils.SupportKeyboard(), ParseMode: "HTML"})
 			return td.EndGroups
 		}
 
 		trackInfo, err := wrapper.GetInfo()
 		if err != nil {
 			c.Logger.Errorf("load track information in chat %d: %v", chatID, err)
-			if _, editErr := updater.EditText(c, "Unable to load this track. It may be unavailable or restricted. Please try another.", nil); editErr != nil {
+			if _, editErr := updater.EditText(c, "Gagal load lagu ini. Mungkin gak tersedia atau kena restriksi. Coba lagu lain ya.", nil); editErr != nil {
 				return fmt.Errorf("edit track information error in chat %d: %w", chatID, editErr)
 			}
 			return td.EndGroups
 		}
 
 		if trackInfo.Results == nil || len(trackInfo.Results) == 0 {
-			if _, editErr := updater.EditText(c, "No tracks found.", nil); editErr != nil {
+			if _, editErr := updater.EditText(c, "Lagu gak ketemu.", nil); editErr != nil {
 				return fmt.Errorf("edit empty track result in chat %d: %w", chatID, editErr)
 			}
 			return td.EndGroups
@@ -193,7 +193,7 @@ func handlePlay(c *td.Client, m *td.Message, isVideo bool, force bool) error {
 func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Message, chatId int64, isVideo bool, force bool) error {
 	file, fileName := getFile(dlMsg)
 	if file == nil {
-		_, err := updater.EditText(c, "No valid media found in the message.", nil)
+		_, err := updater.EditText(c, "Gak ada media yang valid di pesan itu.", nil)
 		if err != nil {
 			return fmt.Errorf("edit invalid media message in chat %d: %w", chatId, err)
 		}
@@ -201,7 +201,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 	}
 
 	if file.Size > config.MaxFileSize {
-		_, err := updater.EditText(c, fmt.Sprintf("File too large. Max size: %d MB.", config.MaxFileSize/(1024*1024)), nil)
+		_, err := updater.EditText(c, fmt.Sprintf("File kegedean. Maksimal: %d MB.", config.MaxFileSize/(1024*1024)), nil)
 		if err != nil {
 			return fmt.Errorf("edit oversized media message in chat %d: %w", chatId, err)
 		}
@@ -210,7 +210,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 
 	fileId := dlMsg.RemoteFileID()
 	if _track := cache.ChatCache.GetTrackIfExists(chatId, fileId); _track != nil {
-		_, err := updater.EditText(c, "Track already in queue or playing.", nil)
+		_, err := updater.EditText(c, "Lagu udah ada di antrean atau lagi diputar.", nil)
 		if err != nil {
 			return fmt.Errorf("edit duplicate media message in chat %d: %w", chatId, err)
 		}
@@ -242,7 +242,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 	if err != nil {
 		cache.ChatCache.RemoveCurrentSong(chatId)
 		c.Logger.Errorf("download Telegram media in chat %d: %v", chatId, err)
-		_, editErr := updater.EditText(c, "Unable to download this Telegram media. Please try again.", nil)
+		_, editErr := updater.EditText(c, "Gagal ngunduh media Telegram ini. Coba lagi ya.", nil)
 		if editErr != nil {
 			return fmt.Errorf("edit media download error in chat %d: %w", chatId, editErr)
 		}
@@ -274,7 +274,7 @@ func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper 
 	searchResult, err := wrapper.Search()
 	if err != nil {
 		c.Logger.Errorf("search tracks in chat %d: %v", chatId, err)
-		_, editErr := updater.EditText(c, "Search failed. Please try another query.", nil)
+		_, editErr := updater.EditText(c, "Pencarian gagal. Coba kata kunci lain ya.", nil)
 		if editErr != nil {
 			return fmt.Errorf("edit track search error in chat %d: %w", chatId, editErr)
 		}
@@ -282,7 +282,7 @@ func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper 
 	}
 
 	if searchResult.Results == nil || len(searchResult.Results) == 0 {
-		_, err = updater.EditText(c, "😕 No results found. Try a different query.", nil)
+		_, err = updater.EditText(c, "😕 Gak ada hasil. Coba kata kunci yang beda.", nil)
 		if err != nil {
 			return fmt.Errorf("edit empty search result in chat %d: %w", chatId, err)
 		}
@@ -291,7 +291,7 @@ func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper 
 
 	song := searchResult.Results[0]
 	if _track := cache.ChatCache.GetTrackIfExists(chatId, song.Id); _track != nil {
-		_, err := updater.EditText(c, "Track already in queue or playing.", nil)
+		_, err := updater.EditText(c, "Lagu udah ada di antrean atau lagi diputar.", nil)
 		if err != nil {
 			return fmt.Errorf("edit duplicate search track in chat %d: %w", chatId, err)
 		}
@@ -306,7 +306,7 @@ func handleUrl(c *td.Client, m *td.Message, updater *td.Message, trackInfo *util
 	if len(trackInfo.Results) == 1 {
 		track := trackInfo.Results[0]
 		if _track := cache.ChatCache.GetTrackIfExists(chatId, track.Id); _track != nil {
-			_, err := updater.EditText(c, "Track already in queue or playing.", nil)
+			_, err := updater.EditText(c, "Lagu udah ada di antrean atau lagi diputar.", nil)
 			if err != nil {
 				return fmt.Errorf("edit duplicate URL track in chat %d: %w", chatId, err)
 			}
@@ -321,7 +321,7 @@ func handleUrl(c *td.Client, m *td.Message, updater *td.Message, trackInfo *util
 // handleSingleTrack handles a single track.
 func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song utils.GetUrlTrack, filePath string, chatId int64, isVideo bool, force bool) error {
 	if song.Duration > config.SongDurationLimit {
-		_, err := updater.EditText(c, fmt.Sprintf("Sorry, song exceeds max duration of %d minutes.", config.SongDurationLimit/60), nil)
+		_, err := updater.EditText(c, fmt.Sprintf("Maaf, lagunya lebih panjang dari batas %d menit.", config.SongDurationLimit/60), nil)
 		if err != nil {
 			return fmt.Errorf("edit long track message in chat %d: %w", chatId, err)
 		}
@@ -343,7 +343,7 @@ func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song ut
 		if err != nil {
 			cache.ChatCache.RemoveCurrentSong(chatId)
 			c.Logger.Errorf("download track in chat %d: %v", chatId, err)
-			_, editErr := updater.EditText(c, "Unable to download this track. It may be restricted or unavailable. Please try another.", nil)
+			_, editErr := updater.EditText(c, "Gagal ngunduh lagu ini. Mungkin kena restriksi atau gak tersedia. Coba lagu lain ya.", nil)
 			if editErr != nil {
 				return fmt.Errorf("edit track download error in chat %d: %w", chatId, editErr)
 			}
@@ -373,7 +373,7 @@ func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song ut
 // handleMultipleTracks handles multiple tracks.
 func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, tracks []utils.GetUrlTrack, chatId int64, isVideo bool, force bool) error {
 	if len(tracks) == 0 {
-		_, err := updater.EditText(c, "No tracks found.", nil)
+		_, err := updater.EditText(c, "Lagu gak ketemu.", nil)
 		if err != nil {
 			return fmt.Errorf("edit empty queue message in chat %d: %w", chatId, err)
 		}
@@ -399,13 +399,13 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 
 	if len(tracksToAdd) == 0 {
 		if len(skippedTracks) > 0 {
-			_, err := updater.EditText(c, fmt.Sprintf("All tracks were skipped (max duration %d min).", config.SongDurationLimit/60), nil)
+			_, err := updater.EditText(c, fmt.Sprintf("Semua lagu dilewati (durasi maks %d menit).", config.SongDurationLimit/60), nil)
 			if err != nil {
 				return fmt.Errorf("edit skipped tracks message in chat %d: %w", chatId, err)
 			}
 			return nil
 		}
-		_, err := updater.EditText(c, "No valid tracks found.", nil)
+		_, err := updater.EditText(c, "Gak ada lagu yang valid.", nil)
 		if err != nil {
 			return fmt.Errorf("edit invalid tracks message in chat %d: %w", chatId, err)
 		}
@@ -436,9 +436,9 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 	}
 
 	var sb strings.Builder
-	sb.WriteString("<h3>🎵 Playlist Queue</h3>")
+	sb.WriteString("<h3>🎵 Antrean Playlist</h3>")
 	sb.WriteString("<table bordered striped>")
-	sb.WriteString("<tr><th>#</th><th>Title</th><th>Duration</th></tr>")
+	sb.WriteString("<tr><th>#</th><th>Judul</th><th>Durasi</th></tr>")
 
 	var totalDuration int32
 	for i, track := range tracksToAdd {
@@ -452,13 +452,13 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 
 	escRequester := html.EscapeString(firstName(c, m))
 	queueSummary := fmt.Sprintf(
-		"<p><b>Queue Total:</b> %d — <b>Duration:</b> %s min — <b>Requested by:</b> %s</p>",
+		"<p><b>Total Antrean:</b> %d — <b>Durasi:</b> %s mnt — <b>Diminta oleh:</b> %s</p>",
 		qLenAfter, utils.SecToMin(totalDuration), escRequester,
 	)
 
 	sb.WriteString(queueSummary)
 	if len(skippedTracks) > 0 {
-		fmt.Fprintf(&sb, "\n<p><b>Skipped %d tracks</b> (exceeded duration limit).</p>", len(skippedTracks))
+		fmt.Fprintf(&sb, "\n<p><b>%d lagu dilewati</b> (lewatin batas durasi).</p>", len(skippedTracks))
 	}
 
 	fullMessage := sb.String()
@@ -505,15 +505,15 @@ func enqueueTrack(c *td.Client, updater *td.Message, chatId int64, saveCache *ut
 		escName := html.EscapeString(saveCache.Name)
 		escUser := html.EscapeString(saveCache.User)
 		queueInfo := fmt.Sprintf(
-			"<h3>🕒 Added to Queue #%d</h3>"+
+			"<h3>🕒 Ditambahkan ke Antrean #%d</h3>"+
 				"<table bordered>"+
-				"<tr><th>Title</th><td><a href='%s'>%s</a></td></tr>"+
-				"<tr><th>Duration</th><td>%s min</td></tr>"+
-				"<tr><th>Requested by</th><td>%s</td></tr>"+
+				"<tr><th>Judul</th><td><a href='%s'>%s</a></td></tr>"+
+				"<tr><th>Durasi</th><td>%s min</td></tr>"+
+				"<tr><th>Diminta oleh</th><td>%s</td></tr>"+
 				"</table>"+
 				"<tg-button-row align=\"center\">"+
-				"<tg-button type=\"callback_data\" data=\"play_now_%s\" style=\"success\">▶ Play Now</tg-button>"+
-				"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">✕ Close</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"play_now_%s\" style=\"success\">▶ Putar Sekarang</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">✕ Tutup</tg-button>"+
 				"</tg-button-row>",
 			qLen, escURL, escName, utils.SecToMin(saveCache.Duration), escUser, saveCache.TrackID,
 		)
@@ -522,7 +522,7 @@ func enqueueTrack(c *td.Client, updater *td.Message, chatId int64, saveCache *ut
 		if err != nil {
 			log.Printf("rich queue card failed in chat %d: %v, falling back to HTML", chatId, err)
 			queueInfo = fmt.Sprintf(
-				"<u><b>Added to queue: %d</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+				"<u><b>Ditambahkan ke antrean: %d</b></u>\n\n<b>Judul:</b> <a href='%s'>%s</a>\n\n<b>Durasi:</b> %s mnt\n<b>Diminta oleh:</b> %s",
 				qLen, escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
 			)
 			_, err = updater.EditText(c, queueInfo, &td.EditMessageTextOpts{
@@ -546,7 +546,7 @@ func sendStartedStreaming(c *td.Client, updater *td.Message, saveCache *utils.Pl
 	escUser := html.EscapeString(saveCache.User)
 
 	nowPlaying := fmt.Sprintf(
-		"<h3>🎧 Now Playing</h3>"+
+		"<h3>🎧 Sedang Diputar</h3>"+
 			"<table bordered>"+
 			"<tr><th>Title</th><td><a href='%s'>%s</a></td></tr>"+
 			"<tr><th>Duration</th><td>%s min</td></tr>"+
@@ -559,7 +559,7 @@ func sendStartedStreaming(c *td.Client, updater *td.Message, saveCache *utils.Pl
 			"</tg-button-row>"+
 			"<tg-button-row align=\"center\">"+
 			"<tg-button type=\"callback_data\" data=\"play_add_to_list\" style=\"success\">➕</tg-button>"+
-			"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Close</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Tutup</tg-button>"+
 			"</tg-button-row>",
 		escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
 	)
@@ -568,7 +568,7 @@ func sendStartedStreaming(c *td.Client, updater *td.Message, saveCache *utils.Pl
 	if err != nil {
 		log.Printf("rich now-playing failed in chat %d: %v, falling back to HTML", updater.ChatId, err)
 		nowPlaying = fmt.Sprintf(
-			"<u><b>| Started streaming</b></u>\n\n<b>Title:</b> <a href='%s'>%s</a>\n\n<b>Duration:</b> %s min\n<b>Requested by:</b> %s",
+			"<u><b>| Mulai streaming</b></u>\n\n<b>Judul:</b> <a href='%s'>%s</a>\n\n<b>Durasi:</b> %s mnt\n<b>Diminta oleh:</b> %s",
 			escURL, escName, utils.SecToMin(saveCache.Duration), escUser,
 		)
 		_, err = updater.EditText(c, nowPlaying, &td.EditMessageTextOpts{

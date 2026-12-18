@@ -25,20 +25,20 @@ func pauseHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if !cache.ChatCache.IsActive(chatID) {
-		_, _ = m.ReplyText(c, "There is no active playback in the video chat.", nil)
+		_, _ = m.ReplyText(c, "Gak ada musik yang lagi diputar di video chat.", nil)
 		return nil
 	}
 
 	if _, err := calls.Calls.Pause(chatID); err != nil {
 		c.Logger.Errorf("pause playback in chat %d: %v", chatID, err)
-		_, replyErr := m.ReplyText(c, "Unable to pause playback. Please try again.", nil)
+		_, replyErr := m.ReplyText(c, "Gagal jeda pemutar. Coba lagi ya.", nil)
 		if replyErr != nil {
 			c.Logger.Warnf("send pause failure in chat %d: %v", chatID, replyErr)
 		}
 		return replyErr
 	}
 
-	_, err := m.ReplyText(c, fmt.Sprintf("Playback has been paused by %s.", firstName(c, m)), &td.SendMessageOpts{ReplyMarkup: utils.ControlButtons("pause")})
+	_, err := m.ReplyText(c, fmt.Sprintf("Pemutar dijeda oleh %s.", firstName(c, m)), &td.SendMessageOpts{ReplyMarkup: utils.ControlButtons("pause")})
 	if err != nil {
 		c.Logger.Warnf("send pause confirmation in chat %d: %v", chatID, err)
 	}
@@ -53,25 +53,25 @@ func resumeHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if chatID > 0 {
-		_, _ = m.ReplyText(c, "This command can only be used in a supergroup.", nil)
+		_, _ = m.ReplyText(c, "Perintah ini cuma bisa dipake di supergroup.", nil)
 		return nil
 	}
 
 	if !cache.ChatCache.IsActive(chatID) {
-		_, _ = m.ReplyText(c, "There is no active playback in the video chat.", nil)
+		_, _ = m.ReplyText(c, "Gak ada musik yang lagi diputar di video chat.", nil)
 		return nil
 	}
 
 	if _, err := calls.Calls.Resume(chatID); err != nil {
 		c.Logger.Errorf("resume playback in chat %d: %v", chatID, err)
-		_, replyErr := m.ReplyText(c, "Unable to resume playback. Please try again.", nil)
+		_, replyErr := m.ReplyText(c, "Gagal lanjut pemutar. Coba lagi ya.", nil)
 		if replyErr != nil {
 			c.Logger.Warnf("send resume failure in chat %d: %v", chatID, replyErr)
 		}
 		return replyErr
 	}
 
-	_, err := m.ReplyText(c, fmt.Sprintf("Playback has been resumed by %s.", firstName(c, m)), &td.SendMessageOpts{ReplyMarkup: utils.ControlButtons("resume")})
+	_, err := m.ReplyText(c, fmt.Sprintf("Pemutar dilanjutkan oleh %s.", firstName(c, m)), &td.SendMessageOpts{ReplyMarkup: utils.ControlButtons("resume")})
 	if err != nil {
 		c.Logger.Warnf("send resume confirmation in chat %d: %v", chatID, err)
 	}

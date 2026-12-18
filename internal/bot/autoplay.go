@@ -23,12 +23,12 @@ func autoplayHandler(c *td.Client, m *td.Message) error {
 	chatID := m.ChatId
 
 	if cache.ChatCache.GetPlayingTrack(chatID) == nil {
-		_, err := m.ReplyText(c, "Bot is not streaming in the video chat.", nil)
+		_, err := m.ReplyText(c, "Bot lagi gak streaming di video chat.", nil)
 		return err
 	}
 
 	state := cache.ChatCache.GetAutoplay(chatID)
-	text := "<b>Autoplay Control</b>\n\nWhen autoplay is enabled, the bot will automatically play recommended songs from supported platforms when the queue is empty."
+	text := "<b>Kontrol Autoplay</b>\n\nKalau autoplay nyala, bot bakal otomatis muterin lagu rekomendasi dari platform yang didukung pas antrean kosong."
 	button := autoplayButton(state)
 
 	_, err := m.ReplyText(c, text, &td.SendMessageOpts{
@@ -45,7 +45,7 @@ func autoplayCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error 
 
 	chatID := cb.ChatId
 	if cache.ChatCache.GetPlayingTrack(chatID) == nil {
-		_ = cb.Answer(c, "Bot is not streaming in the video chat.", &td.CallbackAnswerOpts{ShowAlert: true})
+		_ = cb.Answer(c, "Bot lagi gak streaming di video chat.", &td.CallbackAnswerOpts{ShowAlert: true})
 		return nil
 	}
 
@@ -66,11 +66,11 @@ func autoplayCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error 
 
 	var status string
 	if newState {
-		status = "enabled"
+		status = "aktif"
 	} else {
-		status = "disabled"
+		status = "nonaktif"
 	}
-	_ = cb.Answer(c, fmt.Sprintf("Autoplay has been %s.", status), nil)
+	_ = cb.Answer(c, fmt.Sprintf("Autoplay sekarang %s.", status), nil)
 
 	return nil
 }
