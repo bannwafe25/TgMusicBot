@@ -186,6 +186,9 @@ func (y *youTubeData) downloadWithYtm(videoID string, video bool) (string, error
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
 		"http://127.0.0.1:8100/watch?v="+url.QueryEscape(videoID), nil)
+	if os.Getenv("YTM_API_KEY") != "" {
+		req.Header.Set("X-API-Key", os.Getenv("YTM_API_KEY"))
+	}
 	if err != nil {
 		return "", err
 	}
