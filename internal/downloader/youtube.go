@@ -17,7 +17,10 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"io"
 	"math/big"
+	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -164,6 +167,56 @@ func (y *youTubeData) getTrack() (*utils.TrackInfo, error) {
 	return trackInfo, nil
 }
 
+// downloadWithYtm streams audio/video from the local ytmusic engine
+// (127.0.0.1:8100, InnerTube-based). Returns path or error.
+func (y *youTubeData) downloadWithYtm(videoID string, video bool) (string, error) {
+	if videoID == "" {
+		return "", errors.New("videoID is empty")
+	}
+	ext := "m4a"
+	if video {
+		ext = "mp4"
+	}
+	filePath := filepath.Join(config.DownloadsDir, videoID+"."+ext)
+	if fi, err := os.Stat(filePath); err == nil && fi.Size() > 10_000 {
+		return filePath, nil
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
+		"http://127.0.0.1:8100/watch?v="+url.QueryEscape(videoID), nil)
+	if err != nil {
+		return "", err
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
+		return "", fmt.Errorf("ytm engine returned status %d", resp.StatusCode)
+	}
+
+	out, err := os.CreateTemp(config.DownloadsDir, "ytm-*."+ext)
+	if err != nil {
+		return "", err
+	}
+	n, err := io.Copy(out, resp.Body)
+	if closeErr := out.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil && n < 10_000 {
+		err = fmt.Errorf("ytm stream too small (%d bytes)", n)
+	}
+	if err != nil {
+		_ = os.Remove(out.Name())
+		return "", err
+	}
+	_ = os.Rename(out.Name(), filePath)
+	return filePath, nil
+}
+
 // downloadTrack handles the download of a track from YouTube.
 func (y *youTubeData) downloadTrack(info *utils.TrackInfo, video bool) (string, error) {
 	if !video && info.CdnURL != "" {
@@ -176,6 +229,13 @@ func (y *youTubeData) downloadTrack(info *utils.TrackInfo, video bool) (string, 
 		} else {
 			log.Warnf("API download failed for video %s; trying yt-dlp: %v", info.Id, err)
 		}
+	}
+
+	if filePath, err := y.downloadWithYtm(info.Id, video); err == nil {
+		log.Debugf("ytm engine downloaded %s", info.Id)
+		return filePath, nil
+	} else {
+		log.Warnf("ytm engine failed for %s; trying yt-dlp: %v", info.Id, err)
 	}
 
 	return y.downloadWithYtDlp(info.Id, video)
