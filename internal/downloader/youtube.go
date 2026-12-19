@@ -226,19 +226,19 @@ func (y *youTubeData) downloadTrack(info *utils.TrackInfo, video bool) (string, 
 		return info.CdnURL, nil
 	}
 
+	// Engine lokal ytmusic dulu (API pribadi), onegrab & yt-dlp jadi fallback
+	if filePath, err := y.downloadWithYtm(info.Id, video); err == nil {
+		return filePath, nil
+	} else {
+		log.Warnf("ytm engine failed for %s: %v", info.Id, err)
+	}
+
 	if !video && y.ApiUrl != "" && y.APIKey != "" {
 		if filePath, err := y.downloadWithApi(info.Id, video); err == nil {
 			return filePath, nil
 		} else {
 			log.Warnf("API download failed for video %s; trying yt-dlp: %v", info.Id, err)
 		}
-	}
-
-	if filePath, err := y.downloadWithYtm(info.Id, video); err == nil {
-		log.Debugf("ytm engine downloaded %s", info.Id)
-		return filePath, nil
-	} else {
-		log.Warnf("ytm engine failed for %s; trying yt-dlp: %v", info.Id, err)
 	}
 
 	return y.downloadWithYtDlp(info.Id, video)
