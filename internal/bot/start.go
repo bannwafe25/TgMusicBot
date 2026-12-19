@@ -12,6 +12,7 @@ import (
 	"ashokshau/tgmusic/internal/config"
 	"ashokshau/tgmusic/internal/utils"
 	"fmt"
+	"log"
 	"runtime"
 	"time"
 
@@ -50,27 +51,51 @@ func startHandler(c *td.Client, m *td.Message) error {
 	deleteCmd(c, m)
 
 	if m.IsPrivate() {
-		response := fmt.Sprintf(
-			"<img src=\"%s\"/>\n"+
-				"<h3>Halo, %s!</h3>\n"+
-				"<p><b>%s</b> bisa muterin musik dan video kualitas tinggi langsung di voice chat & video chat Telegram.</p>\n\n"+
-				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
+		name := firstName(c, m)
+		if name == "" || name == "Unknown" {
+			name = "Bro"
+		}
+		textBody := fmt.Sprintf(
+			"<h3>Halo, %s! 👋</h3>\n"+
+				"<p><b>%s</b> bisa muterin musik dan video kualitas tinggi langsung di voice chat & video chat Telegram.</p>\n"+
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n"+
 				"<p>Pake tombol di bawah buat nambahin bot ke grup lu atau liat-liat perintah yang tersedia.</p>",
-			config.StartImg,
-			firstName(c, m),
+			name,
 			c.Me().FirstName,
 		)
 
 		richMessage := &td.InputRichMessage{
 			Source: &td.RichMessageSourceHtml{
-				Text: response,
+				Text: fmt.Sprintf(
+					"<figure><img src=\"tg://photo?id=1\"/></figure>\n%s"+
+						"<tg-button-row align=\"stretch\"><tg-button type=\"url\" url=\"https://t.me/%s?startgroup=true\" style=\"primary\">➕ Tambah Gue ke Group Lu</tg-button></tg-button-row>"+
+						"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_all\" style=\"default\">🆘 Bantuan</tg-button></tg-button-row>"+
+						"<tg-button-row align=\"center\"><tg-button type=\"url\" url=\"%s\" style=\"default\">Update ↗</tg-button>"+
+						"<tg-button type=\"url\" url=\"%s\" style=\"default\">Grup ↗</tg-button></tg-button-row>"+
+						"<tg-button-row align=\"center\"><tg-button type=\"url\" url=\"https://github.com/AshokShau/TgMusicBot\" style=\"primary\">💻 Kode Sumber ↗</tg-button></tg-button-row>",
+					textBody,
+					c.Me().Usernames.EditableUsername,
+					config.SupportChannel,
+					config.SupportGroup,
+				),
+				Media: []td.InputRichMessageMedia{{
+					Id: "1",
+					Media: &td.InputMessagePhoto{
+						Photo: &td.InputPhoto{Photo: &td.InputFileRemote{Id: config.StartImg}},
+					},
+				}},
 			},
 		}
 
-		_, err := m.ReplyRichMessage(c, richMessage, &td.SendMessageOpts{
-			ReplyMarkup: utils.AddMeMarkup(c.Me().Usernames.EditableUsername),
-		})
-
+		_, err := m.ReplyRichMessage(c, richMessage, &td.SendMessageOpts{})
+		if err != nil {
+			log.Printf("rich /start failed in chat %d: %v, falling back to photo", m.ChatId, err)
+			_, err = c.SendPhoto(m.ChatId, &td.InputFileRemote{Id: config.StartImg}, &td.SendPhotoOpts{
+				Caption:     textBody,
+				ParseMode:   "HTML",
+				ReplyMarkup: utils.AddMeMarkup(c.Me().Usernames.EditableUsername),
+			})
+		}
 		return err
 	}
 

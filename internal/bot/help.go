@@ -12,6 +12,7 @@ import (
 	"ashokshau/tgmusic/internal/config"
 	"ashokshau/tgmusic/internal/utils"
 	"fmt"
+	"log"
 	"strings"
 
 	td "github.com/AshokShau/gotdbot"
@@ -165,56 +166,93 @@ func helpCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 
 	if strings.Contains(data, "help_all") {
 		_ = cb.Answer(c, "Buka menu bantuan...", nil)
-		response := fmt.Sprintf(
-			"<h3>Halo, %s!</h3>\n"+
-				"<p><b>%s</b> adalah bot musik yang cepat, stabil, dan lengkap fitur buat voice chat & video chat Telegram.</p>\n\n"+
-				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
-				"<p>Pilih kategori yang mau lu tanyain di bawah ini.</p>",
-			user.FirstName,
+		name := user.FirstName
+		if name == "" || name == "Unknown" {
+			name = "Bro"
+		}
+		html := fmt.Sprintf(
+			"<h3>Halo, %s! 👋</h3>\n"+
+				"<p><b>%s</b> adalah bot musik yang cepat, stabil, dan lengkap fitur buat voice chat & video chat Telegram.</p>\n"+
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n"+
+				"<p>Pilih kategori yang mau lu tanyain di bawah ini.</p>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_user\" style=\"default\">User</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"help_admin\" style=\"default\">Admin</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"help_owner\" style=\"default\">Owner</tg-button></tg-button-row>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_playlist\" style=\"default\">Playlist</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"help_devs\" style=\"default\">Devs</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"help_autoplay\" style=\"default\">Autoplay</tg-button></tg-button-row>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_back\" style=\"primary\">Beranda</tg-button>"+
+				"<tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Tutup</tg-button></tg-button-row>",
+			name,
 			c.Me().FirstName,
 		)
-
+		// edit rich; kalau gagal, hapus + kirim kartu rich baru
 		richMessage := &td.InputRichMessage{
-			Source: &td.RichMessageSourceHtml{
-				Text: response,
-			},
+			Source: &td.RichMessageSourceHtml{Text: html},
 		}
-		_, _ = c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{ReplyMarkup: utils.HelpMenuKeyboard()})
+		if _, err := c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{}); err != nil {
+			log.Printf("rich help edit failed in chat %d: %v, resending", cb.ChatId, err)
+			_ = c.DeleteMessages(cb.ChatId, []int64{cb.MessageId}, &td.DeleteMessagesOpts{Revoke: true})
+			if _, sendErr := c.SendRichMessageHTML(cb.ChatId, html, &td.SendRichTextOpts{}); sendErr != nil {
+				log.Printf("rich help resend failed in chat %d: %v", cb.ChatId, sendErr)
+			}
+		}
 		return nil
 	}
 
 	if strings.Contains(data, "help_back") {
 		_ = cb.Answer(c, "Balik ke menu utama...", nil)
 
-		response := fmt.Sprintf(
-			"<img src=\"%s\"/>\n"+
-				"<h3>Halo, %s!</h3>\n"+
-				"<p><b>%s</b> lets you stream high-quality music and video directly in Telegram voice and video chats.</p>\n\n"+
-				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n\n"+
-				"<p>Pake tombol di bawah buat nambahin bot ke grup lu atau liat-liat perintah yang tersedia.</p>",
-			config.StartImg,
-			user.FirstName,
+		name := user.FirstName
+		if name == "" || name == "Unknown" {
+			name = "Bro"
+		}
+		textBody := fmt.Sprintf(
+			"<h3>Halo, %s! 👋</h3>\n"+
+				"<p><b>%s</b> bisa muterin musik dan video kualitas tinggi langsung di voice chat & video chat Telegram.</p>\n"+
+				"<p><b>Platform yang didukung:</b> YouTube, Spotify, Apple Music, SoundCloud, Deezer, Twitch, dan banyak lagi.</p>\n"+
+				"<p>Pake tombol di bawah buat nambahin bot ke grup lu atau liat-liat perintah yang tersedia.</p>"+
+				"<tg-button-row align=\"stretch\"><tg-button type=\"url\" url=\"https://t.me/%s?startgroup=true\" style=\"primary\">➕ Tambah Gue ke Group Lu</tg-button></tg-button-row>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_all\" style=\"default\">🆘 Bantuan</tg-button></tg-button-row>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"url\" url=\"%s\" style=\"default\">Update ↗</tg-button>"+
+				"<tg-button type=\"url\" url=\"%s\" style=\"default\">Grup ↗</tg-button></tg-button-row>"+
+				"<tg-button-row align=\"center\"><tg-button type=\"url\" url=\"https://github.com/AshokShau/TgMusicBot\" style=\"primary\">💻 Kode Sumber ↗</tg-button></tg-button-row>",
+			name,
 			c.Me().FirstName,
+			c.Me().Usernames.EditableUsername,
+			config.SupportChannel,
+			config.SupportGroup,
 		)
 
 		richMessage := &td.InputRichMessage{
-			Source: &td.RichMessageSourceHtml{
-				Text: response,
-			},
+			Source: &td.RichMessageSourceHtml{Text: textBody},
 		}
-		_, _ = c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{ReplyMarkup: utils.AddMeMarkup(c.Me().Usernames.EditableUsername)})
+		if _, err := c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{}); err != nil {
+			log.Printf("rich help_back edit failed in chat %d: %v, resending", cb.ChatId, err)
+			_ = c.DeleteMessages(cb.ChatId, []int64{cb.MessageId}, &td.DeleteMessagesOpts{Revoke: true})
+			if _, sendErr := c.SendRichMessageHTML(cb.ChatId, textBody, &td.SendRichTextOpts{}); sendErr != nil {
+				log.Printf("rich help_back resend failed in chat %d: %v", cb.ChatId, sendErr)
+			}
+		}
 		return nil
 	}
 
 	if category, ok := helpCategories[data]; ok {
 		_ = cb.Answer(c, category.Title, nil)
-		response := fmt.Sprintf("<h3>%s</h3>\n\n%s\n\n<i>Pake tombol di bawah buat balik.</i>", category.Title, category.Content)
+		response := fmt.Sprintf("<h3>%s</h3>\n\n%s\n\n<i>Pake tombol di bawah buat balik.</i>"+
+			"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"help_all\" style=\"default\">🆘 Bantuan</tg-button>"+
+			"<tg-button type=\"callback_data\" data=\"help_back\" style=\"primary\">Beranda</tg-button></tg-button-row>"+
+			"<tg-button-row align=\"center\"><tg-button type=\"callback_data\" data=\"vcplay_close\" style=\"danger\">Tutup</tg-button>"+
+			"<tg-button type=\"url\" url=\"https://github.com/AshokShau/TgMusicBot\" style=\"primary\">💻 Kode Sumber ↗</tg-button></tg-button-row>",
+			category.Title, category.Content)
 		richMessage := &td.InputRichMessage{
 			Source: &td.RichMessageSourceHtml{
 				Text: response,
 			},
 		}
-		_, _ = c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{ReplyMarkup: category.Markup})
+		if _, err := c.EditRichMessage(cb.ChatId, cb.MessageId, richMessage, &td.EditRichMessageOpts{}); err != nil {
+			log.Printf("rich help category edit failed in chat %d: %v", cb.ChatId, err)
+		}
 		return nil
 	}
 
